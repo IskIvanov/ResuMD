@@ -4,9 +4,10 @@
 </p>
 
 Keep your resume and cover letters as Markdown files under version control, and
-sync them to resume platforms through their APIs. One `Resume.md` connects to every
-platform: [Reactive Resume](https://rxresu.me) is the first, and more are
-[planned](#planned).
+sync them to resume platforms through their APIs, or turn them into a ready
+CV on your machine. One `Resume.md` syncs with every platform:
+[Reactive Resume](https://rxresu.me) is the first, and JSON Resume, Typst and
+React PDF are [planned](#planned).
 
 ## Demo
 
@@ -121,21 +122,29 @@ overrides a saved setting, since Bun loads it.
 
 ## Planned
 
-- More platforms, each with its own Connect tool and all fed by the same
-  `Resume.md` parser:
-  - [JSON Resume](https://jsonresume.org)
-    ([schema](https://jsonresume.org/schema)): an open JSON standard for
-    resumes, rendered by community themes. `Resume.md` would be written out
-    as a `resume.json`, which the JSON Resume registry can publish from a
-    GitHub gist.
-  - [RenderCV](https://github.com/rendercv/rendercv), as an export tool rather
-    than a platform with an API: write `Resume.md` as RenderCV's YAML, checked
-    against its JSON Schema, then render it to PDF locally with
-    `rendercv render` (needs Python 3.12+). No account or API key.
-- More tools without a platform:
-  - `example-cover-letter`: writes an example cover-letter `.md` to fill in,
-    like `example-resume` does for `Resume.md`.
-- A CLI that renders a CV with a custom layout straight from `Resume.md`.
+Three more platforms complete the CLI's set. Each one turns the same
+`Resume.md` into a ready CV on your machine: no account, no API key and no
+Connect step. Pick the platform, answer its questions, and the file is written.
+
+- [JSON Resume](https://jsonresume.org)
+  ([schema](https://jsonresume.org/schema)): an open JSON standard for
+  resumes, rendered by community themes. It writes `Resume.md` out as a
+  `resume.json`, an HTML page or a PDF. The `pro` theme ships with resumd;
+  any other theme works once you install it with
+  `npm install jsonresume-theme-<name>`. The PDF is printed with the Chrome,
+  Chromium or Edge you already have.
+- [Typst](https://typst.app): a fast typesetting engine that runs inside
+  resumd. It renders `Resume.md` straight to a PDF in a fraction of a second,
+  with no browser and nothing else to install, using a template that ships
+  with resumd.
+- [React PDF](https://react-pdf.org): builds the PDF in plain JavaScript from
+  a template that ships with resumd. It's the lightest way to get a PDF with
+  no browser, and the layout is resumd's own.
+
+More tools without a platform:
+
+- `example-cover-letter`: writes an example cover-letter `.md` to fill in,
+  like `example-resume` does for `Resume.md`.
 
 ## Contributing
 
