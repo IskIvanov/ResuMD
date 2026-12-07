@@ -22,6 +22,7 @@ import {
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { checkbox, confirm, input, password, select } from "@inquirer/prompts";
+import { JSON_RESUME_TOOLS } from "../json-resume/index.ts";
 import { RESUME_MD_TOOLS } from "../resume-md/index.ts";
 import { RX_RESUME_TOOLS } from "../rx-resume/index.ts";
 import { PromptCancelled, runCli } from "./run-cli.ts";
@@ -103,7 +104,7 @@ process.exit(
   await runCli({
     commandLineArguments: process.argv.slice(2),
     // Each platform's tools, then the tools that need none.
-    tools: [...RX_RESUME_TOOLS, ...RESUME_MD_TOOLS],
+    tools: [...RX_RESUME_TOOLS, ...JSON_RESUME_TOOLS, ...RESUME_MD_TOOLS],
     prompter,
     environmentVariables: process.env,
     isInteractiveTerminal: Boolean(process.stdin.isTTY && process.stdout.isTTY),

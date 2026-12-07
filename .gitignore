@@ -27,5 +27,8 @@ resume/RxResume/Resume.json
 *.pdf
 *.docx
 
+# generate-json-resume output: your CV, so personal data.
+resume.json
+
 # Personal editor settings.
 .vscode/settings.json

@@ -1,0 +1,241 @@
+import { relative } from "node:path";
+import { describe, expect, it } from "vitest";
+import type { ToolDefinition, ToolDependencies } from "../cli/types.ts";
+import { EXAMPLE_RESUME_MD } from "../resume-md/example.ts";
+import { generateJsonResumeTool } from "./index.ts";
+
+// ─── Running a tool ───────────────────────────────────────────────────────────
+
+const WORKING_DIRECTORY = "/work";
+
+/** Fails the test that reaches it: these tools never call the outside world. */
+function unreachable(): never {
+  throw new Error("A JSON Resume tool reached the outside world");
+}
+
+/** What a tool printed, and the files it saved as text, by path relative to WORKING_DIRECTORY. */
+interface ToolOutput {
+  output: string[];
+  savedFiles: Record<string, string>;
+}
+
+/**
+ * Runs a tool from WORKING_DIRECTORY with its tool arguments, as
+ * `bun run cli <id> …` would, against an in-memory file system.
+ *
+ * @param tool - A registered tool.
+ * @param toolArguments - Its flags.
+ * @param files - The files already there, by path relative to
+ *   WORKING_DIRECTORY.
+ * @returns The lines it printed and the files it saved.
+ * @throws Whatever the tool throws.
+ */
+async function runTool(
+  tool: ToolDefinition,
+  toolArguments: readonly string[],
+  files: Record<string, string>,
+): Promise<ToolOutput> {
+  const printed: ToolOutput = { output: [], savedFiles: {} };
+  const dependencies: ToolDependencies = {
+    workingDirectory: WORKING_DIRECTORY,
+    environmentVariables: {},
+    fetch: unreachable,
+    newId: unreachable,
+    today: unreachable,
+    now: unreachable,
+    readFile: (path) => {
+      const text = files[relative(WORKING_DIRECTORY, path)];
+      if (text === undefined) throw new Error(`No file at ${path}`);
+      return text;
+    },
+    exists: (path) => relative(WORKING_DIRECTORY, path) in files,
+    writeFile: (path, bytes) => {
+      printed.savedFiles[relative(WORKING_DIRECTORY, path)] =
+        new TextDecoder().decode(bytes);
+    },
+    settingsFile: "/home/jane/.config/resume-tools/.env",
+    writePrivateFile: unreachable,
+    log: (line) => printed.output.push(line),
+    logError: unreachable,
+  };
+  await tool.run(toolArguments, dependencies);
+  return printed;
+}
+
+/**
+ * Runs generate-json-resume on a Resume.md and reads the resume.json it saved.
+ *
+ * @param resumeMd - The Resume.md text.
+ * @returns The saved resume.json, parsed.
+ */
+async function generateFrom(resumeMd: string): Promise<JsonResumeFile> {
+  const { savedFiles } = await runTool(
+    generateJsonResumeTool,
+    ["--format", "json"],
+    { "Resume.md": resumeMd },
+  );
+  return JSON.parse(savedFiles["resume.json"] ?? "{}");
+}
+
+/** The parts of a saved resume.json these tests read. */
+// biome-ignore lint/suspicious/noExplicitAny: the file is checked field by field.
+type JsonResumeFile = Record<string, any>;
+
+// ─── generate-json-resume ────────────────────────────────────────────────────
+
+describe("generate-json-resume", () => {
+  it("writes Jane Doe's basics to resume.json", async () => {
+    const jsonResume = await generateFrom(EXAMPLE_RESUME_MD);
+
+    expect(jsonResume.basics).toEqual({
+      name: "Jane Doe",
+      label: "Software Engineer",
+      email: "jane.doe@example.com",
+      phone: "+31 6 12345678",
+      url: "https://example.com",
+      summary:
+        "Software engineer who builds reliable products end to end, from " +
+        "API design to the interface people use every day.",
+      location: { city: "Amsterdam", countryCode: "NL" },
+      profiles: [
+        { network: "LinkedIn", url: "https://linkedin.com/in/jane-doe" },
+        { network: "GitHub", url: "https://github.com/jane-doe" },
+      ],
+    });
+  });
+
+  it("writes Jane Doe's jobs as work, with ISO dates and no reference emails", async () => {
+    const jsonResume = await generateFrom(EXAMPLE_RESUME_MD);
+
+    expect(jsonResume.work).toEqual([
+      {
+        name: "Acme BV",
+        position: "Senior Software Engineer",
+        location: "Amsterdam",
+        startDate: "2021-01",
+        summary: "Acme BV makes scheduling software for clinics across Europe.",
+        highlights: [
+          "Led the move of a legacy dashboard to a typed component " +
+            "library, cutting release time in half.",
+          "Designed the public REST API that partner integrations use.",
+        ],
+        keywords: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+      },
+      {
+        name: "Example Corp",
+        position: "Software Engineer",
+        location: "Utrecht",
+        startDate: "2016-09",
+        endDate: "2020-12",
+        highlights: [
+          "Built the billing service that handles every customer invoice.",
+          "Cut the test suite's run time from 20 minutes to 4.",
+        ],
+        keywords: ["Python", "Django", "Vue.js"],
+      },
+    ]);
+  });
+
+  it("writes Jane Doe's schools as education, with year-only dates", async () => {
+    const jsonResume = await generateFrom(EXAMPLE_RESUME_MD);
+
+    expect(jsonResume.education).toEqual([
+      {
+        institution: "Example University",
+        studyType: "Bachelor's degree",
+        area: "Computer Science",
+        score: "8.5 / 10",
+        startDate: "2012",
+        endDate: "2016",
+      },
+    ]);
+  });
+
+  it("writes Jane Doe's other sections under their JSON Resume names", async () => {
+    const jsonResume = await generateFrom(EXAMPLE_RESUME_MD);
+
+    expect(jsonResume).toMatchObject({
+      skills: [
+        { name: "Languages", keywords: ["TypeScript", "Python", "SQL"] },
+        { name: "Frontend", keywords: ["React", "Vue.js"] },
+        { name: "Backend", keywords: ["Node.js", "Django", "PostgreSQL"] },
+      ],
+      projects: [
+        {
+          name: "Example Project",
+          startDate: "2024",
+          description:
+            "A small tool that turns a Markdown file into a printable resume.",
+          keywords: ["TypeScript", "Bun"],
+          url: "https://github.com/jane-doe/example-project",
+        },
+      ],
+      certificates: [
+        {
+          name: "Example Certification",
+          issuer: "Example Issuer",
+          url: "https://example.com/cert/EX-0001",
+        },
+      ],
+      languages: [
+        { language: "English", fluency: "Native" },
+        { language: "Dutch", fluency: "Conversational" },
+      ],
+      interests: [
+        { name: "Cycling" },
+        { name: "Travel" },
+        { name: "Photography" },
+      ],
+      references: [{ reference: "References available upon request" }],
+      meta: { theme: "pro" },
+    });
+  });
+
+  it("refuses to overwrite a file already at the output path", async () => {
+    const files = {
+      "Resume.md": EXAMPLE_RESUME_MD,
+      "resume.json": '{ "basics": { "name": "Kept" } }',
+    };
+
+    await expect(
+      runTool(generateJsonResumeTool, ["--format", "json"], files),
+    ).rejects.toThrow("resume.json already exists");
+  });
+
+  it("writes to the path given with --output", async () => {
+    const { savedFiles, output } = await runTool(
+      generateJsonResumeTool,
+      ["--format", "json", "--output", "cv/jane.json"],
+      { "Resume.md": EXAMPLE_RESUME_MD },
+    );
+
+    expect(Object.keys(savedFiles)).toEqual(["cv/jane.json"]);
+    expect(output).toEqual(["✓ Wrote /work/cv/jane.json"]);
+  });
+
+  it("reads periods with month names", async () => {
+    const resumeMd = EXAMPLE_RESUME_MD.replace(
+      "01/2021 – Present",
+      "Jan 2021 – Dec 2023",
+    );
+
+    const jsonResume = await generateFrom(resumeMd);
+
+    expect(jsonResume.work[0]).toMatchObject({
+      startDate: "2021-01",
+      endDate: "2023-12",
+    });
+  });
+
+  it("refuses a period it can't read, naming the entry and the format to use", async () => {
+    const resumeMd = EXAMPLE_RESUME_MD.replace(
+      "09/2016 – 12/2020",
+      "Spring 2020",
+    );
+
+    await expect(generateFrom(resumeMd)).rejects.toThrow(
+      `jobs[1].period: "Spring 2020" isn't a date range; write it like ` +
+        "01/2020 – 06/2021",
+    );
+  });
+});
