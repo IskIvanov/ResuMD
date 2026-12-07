@@ -133,6 +133,11 @@ Connect step. Pick the platform, answer its questions, and the file is written.
   any other theme works once you install it with
   `npm install jsonresume-theme-<name>`. The PDF is printed with the Chrome,
   Chromium or Edge you already have.
+
+  **Status:** in progress. `generate-json-resume` already writes `Resume.md`
+  as a `resume.json` that follows the schema (`--output` for another path;
+  it never overwrites a file). The `pro` theme and the HTML and PDF outputs
+  are still to come.
 - [Typst](https://typst.app): a fast typesetting engine that runs inside
   resumd. It renders `Resume.md` straight to a PDF in a fraction of a second,
   with no browser and nothing else to install, using a template that ships
