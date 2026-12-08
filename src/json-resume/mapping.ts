@@ -55,7 +55,7 @@ const MONTHS = new Map(
 /** `YYYY`, e.g. `2016`. */
 const YEAR = /^\d{4}$/;
 
-const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 /** A JSON object as resume.json holds it. */
 type JsonObject = { [field: string]: unknown };
