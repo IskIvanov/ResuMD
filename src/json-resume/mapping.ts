@@ -55,6 +55,8 @@ const MONTHS = new Map(
 /** `YYYY`, e.g. `2016`. */
 const YEAR = /^\d{4}$/;
 
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
 /** A JSON object as resume.json holds it. */
 type JsonObject = { [field: string]: unknown };
 
@@ -77,9 +79,8 @@ function withProtocol(url: string): string | undefined {
 function countryCodesByName(): Map<string, string> {
   const countryNames = new Intl.DisplayNames(["en"], { type: "region" });
   const codes = new Map<string, string>();
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  for (const first of letters) {
-    for (const second of letters) {
+  for (const first of LETTERS) {
+    for (const second of LETTERS) {
       const code = `${first}${second}`;
       const name = countryNames.of(code);
       if (name && name !== code) codes.set(name.toLowerCase(), code);

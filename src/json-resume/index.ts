@@ -78,4 +78,5 @@ export const generateJsonResumeTool = defineTool({
 /** The JSON Resume tools, in menu order. */
 export const JSON_RESUME_TOOLS: readonly ToolDefinition[] = [
   generateJsonResumeTool,
+//   
 ];

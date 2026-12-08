@@ -51,4 +51,4 @@ export const exampleResumeTool = defineTool({
 });
 
 /** The tools that need no platform, in menu order. */
-export const RESUME_MD_TOOLS: readonly ToolDefinition[] = [exampleResumeTool];
+export const RESUME_MD_TOOLS: ToolDefinition[] = [exampleResumeTool];
