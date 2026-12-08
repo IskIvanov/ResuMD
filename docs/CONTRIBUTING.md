@@ -16,7 +16,8 @@ URL, status and time, never the key.
 ## Making a change
 
 1. Fork the repo and branch off `main`, one change per branch.
-2. Read [AGENTS.md](../AGENTS.md) for the architecture and conventions, and the
+2. Read [AGENTS.md](../AGENTS.md) for the architecture and conventions, the
+   [coding standards](coding-standards.md) for the TypeScript rules, and the
    [glossary](GLOSSARY.md) for the terms the code uses. A new tool or platform
    follows its "Adding a tool" steps.
 3. Write the test first: no logic goes in without a failing test. Tests sit

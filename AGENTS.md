@@ -81,8 +81,8 @@ Both layers sit on `src/utils/`: generic helpers (strings, records, Markdown,
 Zod) that know nothing about resumes, letters or the CLI. It imports only
 Node built-ins and libraries, never `src/cli/` or a domain folder. One file
 per topic (`string.ts`, `record.ts`, `markdown.ts`, `schema.ts`), tests
-colocated. A helper belongs here once two folders use it; a helper with one
-caller stays in that caller's file.
+colocated. A helper belongs here once two folders use it; a helper only one
+platform or tool uses goes in that folder's `utils.ts`.
 
 | Folder       | Role |
 | ------------ | ---- |
@@ -132,20 +132,24 @@ Gotchas:
 
 ## Conventions
 
+[docs/coding-standards.md](docs/coding-standards.md) holds the TypeScript
+rules (types, enums, strings, loops, async, errors, logging, comments); where
+it and this list differ, it wins.
+
 - Zod schemas live in each folder's `schema.ts`; infer data types with
   `z.infer` in `types.ts`. Hand-write types only for non-data (options, clients).
-- Fixed value sets (option kinds, environment variable names, API values) use enums or
-  `as const` objects. UI strings are written inline where they're used; give
-  one a constant only when two places must agree.
-- Explicit parameter and return types; every exported function gets JSDoc with
+- Fixed value sets (option kinds, environment variable names, API values) are
+  `enum`s with `UPPER_CASE` keys, never `as const` objects. Strings are
+  constants at the top of the file, not written inside functions.
+- Explicit parameter and return types. Only shared functions get JSDoc, with
   `@param`, `@returns`, `@example`, and `@throws` where relevant.
 - Inject dependencies (`fetch`, `environmentVariables`, `workingDirectory`, the
   clock, file reads) through `ToolDependencies` rather than reading globals.
 - No ternaries: use `if`/`else` (early returns) or `switch`.
-- Throw `Error` with a message that says what went wrong and what to do, and
-  pass the underlying error as `cause`. The only error classes are
-  `PromptCancelled` (Ctrl+C) and `RxResumeApiError` (the API's `status` and
-  `code`), since callers tell those apart.
+- Throw a `ResumdError` (`src/utils/error.ts`) with a message that says what
+  went wrong and what to do, and pass the underlying error as `cause`.
+  Subclasses such as `PromptCancelled` (Ctrl+C) and `RxResumeApiError` (the
+  API's `status` and `code`) exist only where callers tell them apart.
 - Descriptive names, readable at a glance:
   - No `stub`, single-letter (including callback parameters and mapped-type
     keys) or catch-all names (`context`, `given`).
