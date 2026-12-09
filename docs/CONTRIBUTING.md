@@ -19,7 +19,7 @@ URL, status and time, never the key.
 2. Read [AGENTS.md](../AGENTS.md) for the architecture and conventions, the
    [coding standards](coding-standards.md) for the TypeScript rules, and the
    [glossary](GLOSSARY.md) for the terms the code uses. A new tool or platform
-   follows its "Adding a tool" steps.
+   follows [Adding and removing tools](adding-tools.md).
 3. Write the test first: no logic goes in without a failing test. Tests sit
    next to the code as `foo.test.ts` and use made-up data (Jane Doe, Acme BV),
    never a real resume or letter.

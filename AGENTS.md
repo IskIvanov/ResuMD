@@ -99,7 +99,7 @@ platform or tool uses goes in that folder's `utils.ts`.
 | ------------ | ---- |
 | `resume-md/` | `parser.ts` (only `parseResumeMd`: reads Resume.md once into typed logical lines, see `docs/GLOSSARY.md`; `classifyLine` is the only place that decides a line's kind), `schema.ts` (Zod validation), `types.ts`. `index.ts` (`example-resume`, `RESUME_MD_TOOLS`), `example.ts` (Jane Doe's Resume.md, as a string). `index.test.ts`: `example-resume` through its tool arguments, with in-memory files |
 | `rx-resume/` | The Reactive Resume platform. `index.ts` (`connect-rx-resume` and the seven document tools, `RX_RESUME_TOOLS`), `types.ts` (cover-letter text and letter fields), `schema.ts` (`AddressSchema`, `CoverLetterIdSchema`, the letter `.md` schemas). `api/`: `client.ts` (`RxResumeApiClient` with editor links and `checkApiKey`, `RxResumeApiError`), `settings.ts` (`isConnected`, `settingsFor`, `replaceSavedSettings`, `connectRxResume(environmentVariables, fetch, apiCallLog)`), `schema.ts` (API shapes), `types.ts`. `operations/resume/`: `index.ts` (`createResume`, `updateResume`, `previewResumeUpdate`, `deleteResume`), `mapping.ts` (ResumeMd → API `data`, keeping hidden items and what matched stored items hold), `changes.ts` (`compareSections`, `assertNoSectionEmptied`), `layout.ts`. `operations/cover-letter/`: `index.ts` (create, update, delete), `parser.ts`. `index.test.ts`: every tool through its tool arguments, with `recordingFetch`, in-memory files and a stand-in for the Markdown export |
-| `json-resume/` | The JSON Resume platform, with no Connect. `index.ts` (`JSON_RESUME_TOOLS`, importing the tools), `platform.ts` (`PLATFORM`), `tools/` (`generateResumeOptions.ts`: `generate-json-resume`; `exportCvOptions.ts`: `export-cv`), `mapping.ts` (ResumeMd → resume.json), `schema.ts` / `types.ts` (`JsonResume`: one JSON object), `pdf.ts` (`renderProPdf`: Typst, no browser), `typst/` (`pro.typ`, the pro theme's print design, and Source Serif 4 under OFL), `jsonresume-theme-pro.d.ts`. `index.test.ts`: both tools through their tool arguments, with in-memory files and the real Typst compiler |
+| `json-resume/` | The JSON Resume platform, with no Connect. `index.ts` (`JSON_RESUME_TOOLS`, importing the tools), `platform.ts` (`PLATFORM`), `tools/` (`generateResumeOptions.ts`: `generate-json-resume`; `exportCvOptions.ts`: `export-cv`), `mapping.ts` (ResumeMd → resume.json), `schema.ts` / `types.ts` (`JsonResume`: one JSON object), `typst/` (`pdf.ts`: `renderProPdf`, Typst, no browser; `pro.typ`, the pro theme's print design; Source Serif 4 under OFL in `fonts/`), `jsonresume-theme-pro.d.ts`. `index.test.ts`: both tools through their tool arguments, with in-memory files and the real Typst compiler |
 | `utils/`     | `string.ts` (`slugify`, `splitList`), `record.ts` (`omitUndefined`, `pickNonEmptyStrings`, `fillDefaults`), `markdown.ts` (`splitSections`), `schema.ts` (`FieldProblem`, `requiredText`, `firstIssue`, `parseOrThrow`), `error.ts` (`describeCaught`), `types.ts` (`ValueOf`, `DefaultEntry`, `EnvironmentVariables`, `FetchFunction`) |
 
 Data flow: `Resume.md` → `create-resume` / `update-resume` →
@@ -142,9 +142,11 @@ Gotchas:
 - `export-cv`'s PDF comes from Typst (`@myriaddreamin/typst-ts-node-compiler`,
   a native module with a prebuilt binary per platform), never a browser. It
   can't be bundled, so `bun run build` marks it external (it stays in
-  `dependencies`) and copies `src/json-resume/typst/` to `dist/typst/`;
-  `pdf.ts` finds the template and fonts next to itself with
-  `new URL("./typst/…", import.meta.url)`, in `src/` and in `dist/` alike.
+  `dependencies`) and copies `pro.typ` and `fonts/` from
+  `src/json-resume/typst/` to `dist/`, next to `cli.js`. `typst/pdf.ts` finds
+  them next to itself with `new URL("./pro.typ", import.meta.url)` and
+  `"./fonts/"`: beside the module in `src/`, and beside `dist/cli.js`, which
+  inlines it, in the build.
   These are program files, not the user's, so they're read directly rather
   than through `ToolDependencies`. The HTML comes from `jsonresume-theme-pro`,
   pinned to exactly `0.2.0` and inlined into `dist/cli.js`.
