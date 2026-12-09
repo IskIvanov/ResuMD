@@ -8,18 +8,21 @@
     "src/apps/*"
   ],
   "scripts": {
-    "build": "bun run --filter resumd-cli build",
+    "build": "turbo run build",
+    "check": "turbo run test typecheck build format:check knip",
     "cli": "bun src/packages/cli/src/cli/index.ts",
     "demo": "vhs docs/demo.tape",
     "format": "biome check --write .",
     "format:check": "biome check .",
+    "knip": "knip",
     "test": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
     "@types/node": "^26.6.6",
     "knip": "^6.48.0",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"
   },

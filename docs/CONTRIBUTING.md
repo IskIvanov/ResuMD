@@ -34,14 +34,14 @@ URL, status and time, never the key.
 
    ```bash
    bun install
-   bunx vitest run       # vitest, one pass (bun run test watches)
-   bun run typecheck     # tsc --noEmit
    bun run format        # biome check --write .
-   bun run format:check  # biome check .
+   bun run check         # tests, typecheck, build, biome check and knip
    ```
 
-   CI runs the same tests, typecheck and format check on every push to any
-   branch and on every pull request (`.github/workflows/ci.yml`).
+   `bun run check` runs each task through Turborepo, which replays the
+   ones whose files haven't changed from its cache. CI runs the same
+   command on every push to any branch and on every pull request
+   (`.github/workflows/ci.yml`).
 
 6. Commit with [Conventional Commits](https://www.conventionalcommits.org)
    messages that say why, such as `feat(rx-resume): add download-resume tool`,

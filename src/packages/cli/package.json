@@ -20,9 +20,11 @@
   "type": "module",
   "scripts": {
     "build": "bun build src/cli/index.ts --target node --outfile dist/cli.js --external @myriaddreamin/typst-ts-node-compiler && rm -rf dist/fonts dist/pro.typ && cp -R ../core/src/json-resume/typst/fonts ../core/src/json-resume/typst/pro.typ dist/",
-    "prepublishOnly": "(cd ../../.. && bun run typecheck && bunx vitest run) && bun run build",
+    "prepublishOnly": "cd ../../.. && bunx turbo run typecheck test build --filter=resumd-cli...",
     "prepack": "cp ../../../README.md ../../../LICENSE .",
-    "postpack": "rm -f README.md LICENSE"
+    "postpack": "rm -f README.md LICENSE",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "@inquirer/prompts": "^8.8.1",

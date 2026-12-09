@@ -21,14 +21,15 @@ holds code and templates only, never a real `Resume.md`.
 
 ```bash
 bun install                  # every workspace, one bun.lock
-bun run build                # resumd-cli's dist/ (bun run --filter resumd-cli build)
+bun run check                # everything CI runs: test, typecheck, build, biome, knip (turbo)
+bun run build                # resumd-cli's dist/ (turbo run build)
 bun run cli                  # interactive menu
 bun run cli <tool> [flags]   # run one tool directly
 bun run test                 # vitest (watch mode; use `bunx vitest run` for one pass)
 bunx vitest run src/packages/core/src/utils/string.test.ts -t slugify   # one file / one test
-bun run typecheck            # tsc --noEmit
+bun run typecheck            # tsc --noEmit in each package (turbo run typecheck)
 bun run format               # biome check --write . (format + lint)
-bunx knip                    # unused files, exports and dependencies (CI runs it)
+bun run knip                 # unused files, exports and dependencies (CI runs it)
 bun run demo                 # re-record docs/assets/demo.gif from docs/demo.tape (VHS, via `brew bundle`)
 ```
 
@@ -39,9 +40,19 @@ Imports use explicit `.ts` extensions.
 
 A Bun workspace: the root `package.json` is private, lists the workspaces
 (`src/packages/*`, and `src/apps/*` for the web app and server to come) and
-holds the shared dev tools. Tests, typecheck, biome and knip run once from
-the root. Installs are isolated: a package can import only what its own
-`package.json` lists.
+holds the shared dev tools. Installs are isolated: a package can import
+only what its own `package.json` lists.
+
+Turborepo (`turbo.json`) runs the tasks. Each package has its own `test`
+(`vitest run`), `typecheck` (`tsc --noEmit`, with a `tsconfig.json` that
+extends the root `tsconfig.base.json`) and, if it ships one, `build`; turbo
+caches them in `.turbo/` and reruns only what changed. Biome and knip check
+the whole repo, so they stay root tasks (`//#format:check`, `//#knip`) and
+are never cached. Core has no build, so every task depends on `transit`,
+which puts the files of the packages a package depends on into its cache
+key: a change in core reruns the CLI's tests, typecheck and build. A new
+package adds the `test` and `typecheck` scripts and the `tsconfig.json`;
+`turbo.json` needs no change.
 
 - `src/packages/core/` (`@resumd/core`, private, never published): the pure
   code: `utils/`, the `Resume.md` parser, each platform's `api/`,
