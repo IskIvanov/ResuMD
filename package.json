@@ -18,7 +18,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "bun build src/cli/index.ts --target node --outfile dist/cli.js --external @myriaddreamin/typst-ts-node-compiler && rm -rf dist/typst && cp -R src/json-resume/typst dist/typst",
+    "build": "bun build src/cli/index.ts --target node --outfile dist/cli.js --external @myriaddreamin/typst-ts-node-compiler && rm -rf dist/fonts dist/pro.typ && cp -R src/json-resume/typst/fonts src/json-resume/typst/pro.typ dist/",
     "cli": "bun src/cli/index.ts",
     "demo": "vhs docs/demo.tape",
     "format": "biome check --write .",

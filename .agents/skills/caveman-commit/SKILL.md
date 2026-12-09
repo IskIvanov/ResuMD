@@ -1,8 +1,8 @@
 ---
-name: caveman-commit
+name: commit-message
 description: >
   Write a Conventional Commits message compressed to intent only. Use for
-  "write a commit", "commit message", /commit or /caveman-commit.
+  "write a commit", "commit message", /commit or /commit-message.
 ---
 
 Write commit messages terse and exact. Conventional Commits format. No fluff. Why over what.
