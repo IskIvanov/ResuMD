@@ -32,3 +32,6 @@ resume.json
 
 # Personal editor settings.
 .vscode/settings.json
+
+# export-cv output: your CV, so personal data.
+resume.html

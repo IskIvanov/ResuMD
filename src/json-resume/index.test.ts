@@ -2,7 +2,8 @@ import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ToolDefinition, ToolDependencies } from "../cli/types.ts";
 import { EXAMPLE_RESUME_MD } from "../resume-md/example.ts";
-import { generateJsonResumeTool } from "./index.ts";
+import { exportCvTool } from "./tools/exportCvOptions.ts";
+import { generateResumeJsonTool } from "./tools/generateResumeOptions.ts";
 
 // ─── Running a tool ───────────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ async function runTool(
  */
 async function generateFrom(resumeMd: string): Promise<JsonResumeFile> {
   const { savedFiles } = await runTool(
-    generateJsonResumeTool,
+    generateResumeJsonTool,
     ["--format", "json"],
     { "Resume.md": resumeMd },
   );
@@ -83,7 +84,7 @@ type JsonResumeFile = Record<string, any>;
 
 // ─── generate-json-resume ────────────────────────────────────────────────────
 
-describe("generate-json-resume", () => {
+describe("generate-resume-json", () => {
   it("writes Jane Doe's basics to resume.json", async () => {
     const jsonResume = await generateFrom(EXAMPLE_RESUME_MD);
 
@@ -198,13 +199,13 @@ describe("generate-json-resume", () => {
     };
 
     await expect(
-      runTool(generateJsonResumeTool, ["--format", "json"], files),
+      runTool(generateResumeJsonTool, ["--format", "json"], files),
     ).rejects.toThrow("resume.json already exists");
   });
 
   it("writes to the path given with --output", async () => {
     const { savedFiles, output } = await runTool(
-      generateJsonResumeTool,
+      generateResumeJsonTool,
       ["--format", "json", "--output", "cv/jane.json"],
       { "Resume.md": EXAMPLE_RESUME_MD },
     );
@@ -236,6 +237,72 @@ describe("generate-json-resume", () => {
     await expect(generateFrom(resumeMd)).rejects.toThrow(
       `jobs[1].period: "Spring 2020" isn't a date range; write it like ` +
         "01/2020 – 06/2021",
+    );
+  });
+});
+
+// ─── export-cv ───────────────────────────────────────────────────────────────
+
+describe("export-cv", () => {
+  it("writes Jane Doe's resume.json as an HTML CV in the pro theme", async () => {
+    const { savedFiles } = await runTool(
+      generateResumeJsonTool,
+      ["--format", "json"],
+      { "Resume.md": EXAMPLE_RESUME_MD },
+    );
+
+    const { savedFiles: exported, output } = await runTool(
+      exportCvTool,
+      ["--format", "html"],
+      savedFiles,
+    );
+
+    const html = exported["resume.html"] ?? "";
+    expect(html).toMatch(/^<!doctype html>/i);
+    expect(html).toContain("Jane Doe");
+    expect(html).toContain("Source Serif 4");
+    expect(output).toEqual(["✓ Wrote /work/resume.html (theme: pro)"]);
+  });
+
+  it("writes a PDF by default, titled with Jane Doe's name", async () => {
+    const { savedFiles } = await runTool(
+      generateResumeJsonTool,
+      ["--format", "json"],
+      { "Resume.md": EXAMPLE_RESUME_MD },
+    );
+
+    const { savedFiles: exported, output } = await runTool(
+      exportCvTool,
+      [],
+      savedFiles,
+    );
+
+    const pdf = exported["resume.pdf"] ?? "";
+    expect(pdf.startsWith("%PDF-")).toBe(true);
+    expect(pdf).toContain("/Title (Jane Doe)");
+    expect(output).toEqual(["✓ Wrote /work/resume.pdf (theme: pro)"]);
+  });
+
+  it("refuses to overwrite a file already at the output path", async () => {
+    const files = {
+      "resume.json": '{ "basics": { "name": "Jane Doe" } }',
+      "resume.pdf": "%PDF- kept",
+    };
+
+    await expect(runTool(exportCvTool, [], files)).rejects.toThrow(
+      "/work/resume.pdf already exists",
+    );
+  });
+
+  it.each([
+    ["isn't JSON", "{ basics:"],
+    ["isn't a JSON object", '["Jane Doe"]'],
+  ])("refuses a resume.json that %s", async (_problem, resumeJson) => {
+    await expect(
+      runTool(exportCvTool, [], { "resume.json": resumeJson }),
+    ).rejects.toThrow(
+      "/work/resume.json isn't a JSON Resume object. Write it with " +
+        "generate-json-resume, or fix it to follow jsonresume.org/schema.",
     );
   });
 });

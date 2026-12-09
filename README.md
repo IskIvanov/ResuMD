@@ -6,8 +6,8 @@
 Keep your resume and cover letters as Markdown files under version control, and
 sync them to resume platforms through their APIs, or turn them into a ready
 CV on your machine. One `Resume.md` syncs with every platform:
-[Reactive Resume](https://rxresu.me) is the first, and JSON Resume, Typst and
-React PDF are [planned](#planned).
+[Reactive Resume](https://rxresu.me) and [JSON Resume](https://jsonresume.org)
+are supported, and Typst and React PDF are [planned](#planned).
 
 ## Demo
 
@@ -58,6 +58,33 @@ rxresu.me or self-hosted.
 | `create-cover-letter` | Creates a cover letter from a `.md`, linked to a resume for the sender details and design.   |
 | `update-cover-letter` | Rewrites a cover letter from its `.md`, by id.                                               |
 | `delete-cover-letter` | Deletes a cover letter for good: moves it to Trash, then purges it.                          |
+
+### JSON Resume
+
+[JSON Resume](https://jsonresume.org) ([schema](https://jsonresume.org/schema))
+is an open JSON standard for resumes, rendered by community themes.
+
+- **Needs:** nothing. No account, no API key, no Connect step, and no browser:
+  everything runs offline on your machine.
+- **Themes:** `pro`, a typeset single-column serif theme from jsonresume.org's
+  recommended list, ships with resumd and is always pre-selected. Its HTML is
+  the theme's own; its PDF is typeset by [Typst](https://typst.app), bundled
+  with resumd, following the theme's print design (Source Serif 4, A4).
+  For any other theme, run JSON Resume's own CLI on the `resume.json`, e.g.
+  `npx resumed render resume.json --theme jsonresume-theme-<name>`.
+
+| Tool                   | What it does                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------ |
+| `generate-json-resume` | Writes `Resume.md` as a `resume.json` that follows the schema (`--output` for another path).    |
+| `export-cv`            | Renders a `resume.json` (`--resume`, default `resume.json`) as a CV in a theme (`--theme`, default `pro`): a PDF (`--format pdf`, the default) or an HTML page (`--format html`). |
+
+Neither tool overwrites a file: pass `--output` to write somewhere else.
+
+```bash
+resumd generate-json-resume              # Resume.md → resume.json
+resumd export-cv                         # resume.json → resume.pdf, theme pro
+resumd export-cv --format html           # resume.json → resume.html
+```
 
 ## Non-platform tools
 
@@ -114,30 +141,19 @@ overrides a saved setting, since Bun loads it.
 - [Interactive CLI](docs/interactive-cli.md): how the menu, prompts, tool
   arguments and exit codes behave.
 - [Glossary](docs/GLOSSARY.md): the terms used across the code and docs.
-- [AGENTS.md](AGENTS.md): architecture, conventions, and adding a tool or a
-  platform.
+- [AGENTS.md](AGENTS.md): architecture and conventions.
+- [Adding and removing tools](docs/adding-tools.md): adding a tool or a
+  platform, and removing a platform.
 - [Working with an AI agent](docs/agentic-development.md): every change is
   built test-first with an agent, then committed and put up for review
   through the repo's skills.
 
 ## Planned
 
-Three more platforms complete the CLI's set. Each one turns the same
+Two more platforms complete the CLI's set. Each one turns the same
 `Resume.md` into a ready CV on your machine: no account, no API key and no
 Connect step. Pick the platform, answer its questions, and the file is written.
 
-- [JSON Resume](https://jsonresume.org)
-  ([schema](https://jsonresume.org/schema)): an open JSON standard for
-  resumes, rendered by community themes. It writes `Resume.md` out as a
-  `resume.json`, an HTML page or a PDF. The `pro` theme ships with resumd;
-  any other theme works once you install it with
-  `npm install jsonresume-theme-<name>`. The PDF is printed with the Chrome,
-  Chromium or Edge you already have.
-
-  **Status:** in progress. `generate-json-resume` already writes `Resume.md`
-  as a `resume.json` that follows the schema (`--output` for another path;
-  it never overwrites a file). The `pro` theme and the HTML and PDF outputs
-  are still to come.
 - [Typst](https://typst.app): a fast typesetting engine that runs inside
   resumd. It renders `Resume.md` straight to a PDF in a fraction of a second,
   with no browser and nothing else to install, using a template that ships

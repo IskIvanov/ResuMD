@@ -18,7 +18,7 @@
   },
   "type": "module",
   "scripts": {
-    "build": "bun build src/cli/index.ts --target node --outfile dist/cli.js",
+    "build": "bun build src/cli/index.ts --target node --outfile dist/cli.js --external @myriaddreamin/typst-ts-node-compiler && rm -rf dist/typst && cp -R src/json-resume/typst dist/typst",
     "cli": "bun src/cli/index.ts",
     "demo": "vhs docs/demo.tape",
     "format": "biome check --write .",
@@ -29,6 +29,8 @@
   },
   "dependencies": {
     "@inquirer/prompts": "^8.8.1",
+    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
+    "jsonresume-theme-pro": "0.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
