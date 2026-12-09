@@ -36,3 +36,7 @@ resume.json
 # export-cv output: your CV, so personal data.
 resume.html
 resume.pdf
+
+# Copied in by resumd-cli's prepack for npm, removed by postpack.
+/src/packages/cli/README.md
+/src/packages/cli/LICENSE

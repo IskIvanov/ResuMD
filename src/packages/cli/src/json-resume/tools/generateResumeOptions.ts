@@ -1,13 +1,13 @@
-import { PLATFORM } from "..";
-import { defineTool } from "../../cli/define-tool";
+import { PLATFORM } from "../index.ts";
+import { defineTool } from "../../cli/define-tool.ts";
 import {
   OptionKind,
   FileExtension,
   type OptionSpecs,
   type ToolSpec,
-} from "../../cli/types";
-import { parseResumeMd } from "../../resume-md/parser";
-import { toJsonResume } from "../mapping";
+} from "../../cli/types.ts";
+import { parseResumeMd } from "@resumd/core/resume-md/parser.ts";
+import { toJsonResume } from "@resumd/core/json-resume/mapping.ts";
 
 const JSON_RESUME_TITLE = "Generate JSON Resume";
 const JSON_RESUME_TOOL_DESCRIPTION = "Write Resume.md as a JSON Resume";

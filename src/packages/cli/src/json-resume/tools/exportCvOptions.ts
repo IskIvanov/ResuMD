@@ -7,9 +7,9 @@ import {
   type OptionSpecs,
   type ToolSpec,
 } from "../../cli/types.ts";
-import { renderProPdf } from "../typst/pdf.ts";
-import { JsonResumeSchema } from "../schema.ts";
-import type { JsonResume } from "../types.ts";
+import { renderProPdf } from "@resumd/core/json-resume/typst/pdf.ts";
+import { JsonResumeSchema } from "@resumd/core/json-resume/schema.ts";
+import type { JsonResume } from "@resumd/core/json-resume/types.ts";
 
 const EXPORT_CV_TITLE = "Export CV Theme";
 const EXPORT_CV_TOOL_DESCRIPTION =

@@ -13,7 +13,7 @@ import {
   type ToolDefinition,
   type ToolSpec,
 } from "../cli/types.ts";
-import { EXAMPLE_RESUME_MD } from "./example.ts";
+import { EXAMPLE_RESUME_MD } from "@resumd/core/resume-md/example.ts";
 
 const exampleResumeOptions = {
   output: {

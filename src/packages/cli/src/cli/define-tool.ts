@@ -16,9 +16,12 @@
 
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { fillDefaults, pickNonEmptyStrings } from "../utils/record.ts";
-import { firstIssue } from "../utils/schema.ts";
-import { splitList } from "../utils/string.ts";
+import {
+  fillDefaults,
+  pickNonEmptyStrings,
+} from "@resumd/core/utils/record.ts";
+import { firstIssue } from "@resumd/core/utils/schema.ts";
+import { splitList } from "@resumd/core/utils/string.ts";
 import {
   type AnyOptionValue,
   type Answers,

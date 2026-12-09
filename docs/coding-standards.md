@@ -106,7 +106,7 @@ interface Person {
 
 Don't repeat yourself: define each type, interface and enum once and reuse
 it, rather than writing a new, similar one. A type shared across folders lives
-in `src/utils/types.ts`; one shared within a folder lives in that folder's
+in `src/packages/core/src/utils/types.ts`; one shared within a folder lives in that folder's
 `types.ts`.
 
 ### Enums, not `as const`
@@ -166,8 +166,8 @@ function checkOutput(path: string, exists: boolean): void {
 When a mapping file (such as `mapping.ts`) composes helpers, don't repeat
 one. Move a helper out of it:
 
-- to `src/utils/<topic>.ts` when another folder could reuse it;
-- to a `utils.ts` in its own folder (for example `src/json-resume/utils.ts`)
+- to `src/packages/core/src/utils/<topic>.ts` when another folder could reuse it;
+- to a `utils.ts` in its own folder (for example `src/packages/core/src/json-resume/utils.ts`)
   when only that platform or tool uses it.
 
 ### Higher-order functions, not nested loops
@@ -211,7 +211,7 @@ return client.updateResume(resumeId, changes).then((updated) => updated);
 ### One base error class
 
 The app has one generic base error class, `ResumdError`, in
-`src/utils/error.ts`. Every error the app throws is a `ResumdError` or a
+`src/packages/core/src/utils/error.ts`. Every error the app throws is a `ResumdError` or a
 subclass of it, such as `PromptCancelled` or `RxResumeApiError`. Add a
 subclass only when callers need to tell that error apart. Its messages are
 constants, as above.
