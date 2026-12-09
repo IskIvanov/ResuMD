@@ -1,6 +1,11 @@
 import { PLATFORM } from "..";
 import { defineTool } from "../../cli/define-tool";
-import { OptionKind, FileExtension, type OptionSpecs, type ToolSpec } from "../../cli/types";
+import {
+  OptionKind,
+  FileExtension,
+  type OptionSpecs,
+  type ToolSpec,
+} from "../../cli/types";
 import { parseResumeMd } from "../../resume-md/parser";
 import { toJsonResume } from "../mapping";
 
@@ -61,4 +66,4 @@ export const generateResumeJsonTool = defineTool({
   description: JSON_RESUME_TOOL_DESCRIPTION,
   options: generateJsonResumeOptions,
   run: runGenerateJsonResume,
-})
+});

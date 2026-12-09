@@ -808,6 +808,6 @@ export function parseResumeMd(markdown: string): ResumeMd {
     languages: readLanguages(sectionNamed(SectionHeading.Languages).lines),
     interests: readInterests(sectionNamed(SectionHeading.Interests).lines),
     references: readReferences(outline),
-    // TODO: add more fields to the parser. 
+    // TODO: add more fields to the parser.
   });
 }

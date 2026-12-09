@@ -2,7 +2,8 @@ import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ToolDefinition, ToolDependencies } from "../cli/types.ts";
 import { EXAMPLE_RESUME_MD } from "../resume-md/example.ts";
-import { exportCvTool, generateJsonResumeTool } from "./index.ts";
+import { exportCvTool } from "./tools/exportCvOptions.ts";
+import { generateResumeJsonTool } from "./tools/generateResumeOptions.ts";
 
 // ─── Running a tool ───────────────────────────────────────────────────────────
 
@@ -70,7 +71,7 @@ async function runTool(
  */
 async function generateFrom(resumeMd: string): Promise<JsonResumeFile> {
   const { savedFiles } = await runTool(
-    generateJsonResumeTool,
+    generateResumeJsonTool,
     ["--format", "json"],
     { "Resume.md": resumeMd },
   );
@@ -83,7 +84,7 @@ type JsonResumeFile = Record<string, any>;
 
 // ─── generate-json-resume ────────────────────────────────────────────────────
 
-describe("generate-json-resume", () => {
+describe("generate-resume-json", () => {
   it("writes Jane Doe's basics to resume.json", async () => {
     const jsonResume = await generateFrom(EXAMPLE_RESUME_MD);
 
@@ -198,13 +199,13 @@ describe("generate-json-resume", () => {
     };
 
     await expect(
-      runTool(generateJsonResumeTool, ["--format", "json"], files),
+      runTool(generateResumeJsonTool, ["--format", "json"], files),
     ).rejects.toThrow("resume.json already exists");
   });
 
   it("writes to the path given with --output", async () => {
     const { savedFiles, output } = await runTool(
-      generateJsonResumeTool,
+      generateResumeJsonTool,
       ["--format", "json", "--output", "cv/jane.json"],
       { "Resume.md": EXAMPLE_RESUME_MD },
     );
@@ -245,7 +246,7 @@ describe("generate-json-resume", () => {
 describe("export-cv", () => {
   it("writes Jane Doe's resume.json as an HTML CV in the pro theme", async () => {
     const { savedFiles } = await runTool(
-      generateJsonResumeTool,
+      generateResumeJsonTool,
       ["--format", "json"],
       { "Resume.md": EXAMPLE_RESUME_MD },
     );
@@ -265,7 +266,7 @@ describe("export-cv", () => {
 
   it("writes a PDF by default, titled with Jane Doe's name", async () => {
     const { savedFiles } = await runTool(
-      generateJsonResumeTool,
+      generateResumeJsonTool,
       ["--format", "json"],
       { "Resume.md": EXAMPLE_RESUME_MD },
     );

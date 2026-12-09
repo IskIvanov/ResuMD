@@ -7,7 +7,7 @@ import {
   type OptionSpecs,
   type ToolSpec,
 } from "../../cli/types.ts";
-import { renderProPdf } from "../pdf.ts";
+import { renderProPdf } from "../typst/pdf.ts";
 import { JsonResumeSchema } from "../schema.ts";
 import type { JsonResume } from "../types.ts";
 

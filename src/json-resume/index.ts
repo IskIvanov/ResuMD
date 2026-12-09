@@ -5,9 +5,7 @@
  * (jsonresume.org/schema). It needs no account, so there is no Connect.
  */
 
-import {
-    type ToolDefinition
-} from "../cli/types.ts";
+import type { ToolDefinition } from "../cli/types.ts";
 import { generateResumeJsonTool } from "./tools/generateResumeOptions.ts";
 import { exportCvTool } from "./tools/exportCvOptions.ts";
 

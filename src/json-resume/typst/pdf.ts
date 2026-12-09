@@ -2,19 +2,18 @@
  * pdf.ts
  *
  * Renders a resume.json as a PDF with Typst, in the pro theme's print design
- * (typst/pro.typ), without a browser. The template and its fonts are files
- * next to this module; the build copies them next to dist/cli.js.
+ * (pro.typ), without a browser. The template and its fonts are files next
+ * to this module; the build copies them next to dist/cli.js, where the
+ * bundle inlines this module.
  */
 
 import { fileURLToPath } from "node:url";
 import { NodeCompiler } from "@myriaddreamin/typst-ts-node-compiler";
 
 /** The Typst template and its fonts, relative to this module (or to dist/cli.js). */
-const TYPST_DIRECTORY = fileURLToPath(new URL("./typst/", import.meta.url));
-const FONTS_DIRECTORY = fileURLToPath(
-  new URL("./typst/fonts/", import.meta.url),
-);
-const PRO_TEMPLATE = fileURLToPath(new URL("./typst/pro.typ", import.meta.url));
+const TYPST_DIRECTORY = fileURLToPath(new URL("./", import.meta.url));
+const FONTS_DIRECTORY = fileURLToPath(new URL("./fonts/", import.meta.url));
+const PRO_TEMPLATE = fileURLToPath(new URL("./pro.typ", import.meta.url));
 
 const RENDER_FAILED = "Typst couldn't render the CV";
 
