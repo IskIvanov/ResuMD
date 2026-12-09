@@ -4,7 +4,6 @@ import { parseResumeMd } from "@resumd/core/resume-md/parser.ts";
 const resumeMd = parseResumeMd(EXAMPLE_RESUME_MD);
 
 export function App(): React.JSX.Element {
-  
   return (
     <main>
       <h1>{resumeMd.header.name}</h1>
