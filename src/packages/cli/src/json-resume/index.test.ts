@@ -1,7 +1,7 @@
 import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { ToolDefinition, ToolDependencies } from "../cli/types.ts";
-import { EXAMPLE_RESUME_MD } from "../resume-md/example.ts";
+import { EXAMPLE_RESUME_MD } from "@resumd/core/resume-md/example.ts";
 import { exportCvTool } from "./tools/exportCvOptions.ts";
 import { generateResumeJsonTool } from "./tools/generateResumeOptions.ts";
 

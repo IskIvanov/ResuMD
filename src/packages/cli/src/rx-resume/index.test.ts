@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { relative } from "node:path";
 import type { ToolDependencies, ToolDefinition } from "../cli/types.ts";
-import type { EnvironmentVariables, FetchFunction } from "../utils/types.ts";
-import { CoverLetterLimit } from "./api/schema.ts";
+import type {
+  EnvironmentVariables,
+  FetchFunction,
+} from "@resumd/core/utils/types.ts";
+import { CoverLetterLimit } from "@resumd/core/rx-resume/api/schema.ts";
 import {
   type CoverLetter,
   CoverLetterLayout,
@@ -11,7 +14,7 @@ import {
   type Resume,
   type ResumeData,
   type Section,
-} from "./api/types.ts";
+} from "@resumd/core/rx-resume/api/types.ts";
 import {
   connectRxResumeTool,
   deleteCoverLetterTool,

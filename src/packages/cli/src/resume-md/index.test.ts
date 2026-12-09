@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { relative } from "node:path";
 import type { ToolDependencies, ToolDefinition } from "../cli/types.ts";
 import { exampleResumeTool } from "./index.ts";
-import { parseResumeMd } from "./parser.ts";
+import { parseResumeMd } from "@resumd/core/resume-md/parser.ts";
 
 // ─── Running a tool ───────────────────────────────────────────────────────────
 

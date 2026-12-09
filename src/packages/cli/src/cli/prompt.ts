@@ -8,7 +8,7 @@
  */
 
 import { extname, resolve } from "node:path";
-import { firstIssue } from "../utils/schema.ts";
+import { firstIssue } from "@resumd/core/utils/schema.ts";
 import {
   type Answers,
   type Choice,

@@ -16,35 +16,41 @@ import {
   type ToolDefinition,
   type ToolDependencies,
 } from "../cli/types.ts";
-import { slugify } from "../utils/string.ts";
-import type { EnvironmentVariables } from "../utils/types.ts";
-import type { RxResumeApiClient } from "./api/client.ts";
+import { slugify } from "@resumd/core/utils/string.ts";
+import type { EnvironmentVariables } from "@resumd/core/utils/types.ts";
+import type { RxResumeApiClient } from "@resumd/core/rx-resume/api/client.ts";
 import {
   connectRxResume,
   isConnected,
   replaceSavedSettings,
   settingsFor,
-} from "./api/settings.ts";
+} from "@resumd/core/rx-resume/api/settings.ts";
 import {
   type CoverLetter,
   CoverLetterTemplate,
   type Resume,
-} from "./api/types.ts";
+} from "@resumd/core/rx-resume/api/types.ts";
 import {
   createCoverLetter,
   deleteCoverLetter,
   updateCoverLetter,
-} from "./operations/cover-letter/index.ts";
+} from "@resumd/core/rx-resume/operations/cover-letter/index.ts";
 import {
   createResume,
   deleteResume,
   downloadResume,
   previewResumeUpdate,
   updateResume,
-} from "./operations/resume/index.ts";
-import type { SectionChange } from "./operations/resume/changes.ts";
-import { AddressSchema, CoverLetterIdSchema } from "./schema.ts";
-import { ResumeFormat, type LetterFields } from "./types.ts";
+} from "@resumd/core/rx-resume/operations/resume/index.ts";
+import type { SectionChange } from "@resumd/core/rx-resume/operations/resume/changes.ts";
+import {
+  AddressSchema,
+  CoverLetterIdSchema,
+} from "@resumd/core/rx-resume/schema.ts";
+import {
+  ResumeFormat,
+  type LetterFields,
+} from "@resumd/core/rx-resume/types.ts";
 
 // ─── Shared ───────────────────────────────────────────────────────────────────
 

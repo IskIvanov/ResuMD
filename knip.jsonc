@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["vhs"],
+  "workspaces": {
+    ".": {},
+    "src/packages/core": {
+      // Its exports map makes every file public; still report exports that
+      // no app or package imports.
+      "includeEntryExports": true
+    },
+    "src/packages/cli": {
+      // The build keeps it out of dist/cli.js, so the published CLI loads it
+      // at run time through core's Typst PDF code.
+      "ignoreDependencies": ["@myriaddreamin/typst-ts-node-compiler"]
+    }
+  }
+}

@@ -9,8 +9,8 @@
  */
 
 import { parseEnv } from "node:util";
-import { describeCaught } from "../utils/error.ts";
-import type { EnvironmentVariables } from "../utils/types.ts";
+import { describeCaught } from "@resumd/core/utils/error.ts";
+import type { EnvironmentVariables } from "@resumd/core/utils/types.ts";
 import { promptOptions } from "./prompt.ts";
 import {
   type Choice,

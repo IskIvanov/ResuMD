@@ -1,42 +1,28 @@
 {
-  "name": "resumd-cli",
-  "version": "0.1.0",
-  "description": "Keep a single Resume.md as the source of truth and sync it into CV builders",
+  "name": "resumd",
+  "private": true,
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/IskIvanov/ResuMD.git"
-  },
-  "bin": {
-    "resumd": "./dist/cli.js"
-  },
-  "files": [
-    "dist"
-  ],
-  "engines": {
-    "node": ">=20"
-  },
   "type": "module",
+  "workspaces": [
+    "src/packages/*",
+    "src/apps/*"
+  ],
   "scripts": {
-    "build": "bun build src/cli/index.ts --target node --outfile dist/cli.js --external @myriaddreamin/typst-ts-node-compiler && rm -rf dist/fonts dist/pro.typ && cp -R src/json-resume/typst/fonts src/json-resume/typst/pro.typ dist/",
-    "cli": "bun src/cli/index.ts",
+    "build": "turbo run build",
+    "check": "turbo run test typecheck build format:check knip",
+    "cli": "bun src/packages/cli/src/cli/index.ts",
     "demo": "vhs docs/demo.tape",
     "format": "biome check --write .",
     "format:check": "biome check .",
+    "knip": "knip",
     "test": "vitest",
-    "typecheck": "tsc --noEmit",
-    "prepublishOnly": "bun run typecheck && bunx vitest run && bun run build"
-  },
-  "dependencies": {
-    "@inquirer/prompts": "^8.8.1",
-    "@myriaddreamin/typst-ts-node-compiler": "0.7.0",
-    "jsonresume-theme-pro": "0.2.0",
-    "zod": "^4.6.7"
+    "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.8",
     "@types/node": "^26.6.6",
     "knip": "^6.48.0",
+    "turbo": "^2.11.14",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1"
   },

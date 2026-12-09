@@ -10,21 +10,26 @@ downloaded as Reactive Resume's Markdown export, and syncs it into Reactive
 Resume via its API. A
 cover-letter `.md` drives a Reactive Resume cover letter the same way.
 
-This repo (`IskIvanov/resumd`) is published to npm as `resumd-cli`: its
-`resumd` bin runs `dist/cli.js`, a Node (>=20) bundle of `src/cli/index.ts`, and only
-`dist/` ships. It holds code and templates only, never a real `Resume.md`.
+This repo (`IskIvanov/resumd`) is a Bun workspace. Its CLI package,
+`src/packages/cli`, is published to npm as `resumd-cli`: its `resumd` bin
+runs `dist/cli.js`, a Node (>=20) bundle of `src/cli/index.ts` with core
+inlined, and only `dist/` ships, plus the root `README.md` and `LICENSE`,
+which `prepack` copies in. Publish from that folder (`npm publish`). The repo
+holds code and templates only, never a real `Resume.md`.
 
 ## Commands
 
 ```bash
-bun install
+bun install                  # every workspace, one bun.lock
+bun run check                # everything CI runs: test, typecheck, build, biome, knip (turbo)
+bun run build                # resumd-cli's dist/ (turbo run build)
 bun run cli                  # interactive menu
 bun run cli <tool> [flags]   # run one tool directly
 bun run test                 # vitest (watch mode; use `bunx vitest run` for one pass)
-bunx vitest run src/utils/string.test.ts -t slugify   # one file / one test
-bun run typecheck            # tsc --noEmit
+bunx vitest run src/packages/core/src/utils/string.test.ts -t slugify   # one file / one test
+bun run typecheck            # tsc --noEmit in each package (turbo run typecheck)
 bun run format               # biome check --write . (format + lint)
-bunx knip                    # unused files, exports and dependencies (CI runs it)
+bun run knip                 # unused files, exports and dependencies (CI runs it)
 bun run demo                 # re-record docs/assets/demo.gif from docs/demo.tape (VHS, via `brew bundle`)
 ```
 
@@ -33,9 +38,39 @@ Imports use explicit `.ts` extensions.
 
 ## Architecture
 
+A Bun workspace: the root `package.json` is private, lists the workspaces
+(`src/packages/*`, and `src/apps/*` for the web app and server to come) and
+holds the shared dev tools. Installs are isolated: a package can import
+only what its own `package.json` lists.
+
+Turborepo (`turbo.json`) runs the tasks. Each package has its own `test`
+(`vitest run`), `typecheck` (`tsc --noEmit`, with a `tsconfig.json` that
+extends the root `tsconfig.base.json`) and, if it ships one, `build`; turbo
+caches them in `.turbo/` and reruns only what changed. Biome and knip check
+the whole repo, so they stay root tasks (`//#format:check`, `//#knip`) and
+are never cached. Core has no build, so every task depends on `transit`,
+which puts the files of the packages a package depends on into its cache
+key: a change in core reruns the CLI's tests, typecheck and build. A new
+package adds the `test` and `typecheck` scripts and the `tsconfig.json`;
+`turbo.json` needs no change.
+
+- `src/packages/core/` (`@resumd/core`, private, never published): the pure
+  code: `utils/`, the `Resume.md` parser, each platform's `api/`,
+  `operations/`, `mapping.ts`, `schema.ts` and `types.ts`, and the Typst PDF
+  code (`json-resume/typst/`, server only; the browser must never import
+  it). Its `exports` map serves the `.ts` source, so it has no build step:
+  `import { slugify } from "@resumd/core/utils/string.ts"`. It never imports
+  from another workspace.
+- `src/packages/cli/` (`resumd-cli`): the CLI engine (`src/cli/`) and every
+  tool: each platform's `index.ts`, `tools/` and tool tests. It lists
+  `@resumd/core` as a `workspace:*` devDependency, because the build inlines
+  it into `dist/cli.js`; the published package never depends on it.
+- An app (`src/apps/<name>/`) adds `"@resumd/core": "workspace:*"` to its
+  `dependencies` and imports core the same way.
+
 Two layers, on shared utilities:
 
-- `src/cli/`: the CLI engine. It knows nothing about resumes or letters.
+- `src/packages/cli/src/cli/`: the CLI engine. It knows nothing about resumes or letters.
   - `define-tool.ts`: `defineTool({ id, platform?, title, description,
     options, preflight?, run })` turns one declaration into the menu prompts,
     the usage line and the argument parser, so the menu and
@@ -64,9 +99,11 @@ Two layers, on shared utilities:
   - `preflight(environmentVariables)` returns a reason string when a tool
     can't run (e.g. missing API key); the menu lists it as disabled.
   - Exit codes: `0` ok, `1` failure, `130` cancelled.
-- `src/<platform>/`: a destination such as Reactive Resume, together with its
-  tools; see Platform and Operation in `docs/GLOSSARY.md`. It imports the CLI
-  only for `defineTool` and its types.
+- `<platform>/`: a destination such as Reactive Resume, together with its
+  tools; see Platform and Operation in `docs/GLOSSARY.md`. `index.ts`,
+  `platform.ts` and `tools/` are in `src/packages/cli/src/<platform>/`, the rest
+  in `src/packages/core/src/<platform>/`. It imports the CLI only for
+  `defineTool` and its types.
   - `tools/`: one file per tool, holding everything only that tool uses:
     its title and description constants, its options, its `run` and its
     `defineTool(...)`, labelled with the platform. A tool file exports only
@@ -81,16 +118,16 @@ Two layers, on shared utilities:
     and types.
   - `operations/<thing>/`: create, update and delete, as functions that take
     the client. They never read tool arguments, files or `process`.
-- `src/resume-md/`: the `Resume.md` parser, shared by any platform, and the
-  tools that need no platform (`RESUME_MD_TOOLS`), such as `example-resume`.
+- `resume-md/`: the `Resume.md` parser (in core), shared by any platform,
+  and the tools (in cli) that need no platform (`RESUME_MD_TOOLS`), such as `example-resume`.
   Its tools follow the same layout: one file each in `tools/`, imported
   and listed by `index.ts`.
 - Reactive Resume and `resume-md/` still declare their tools in `index.ts`.
   Move a tool into `tools/` when you next change it.
 
-Both layers sit on `src/utils/`: generic helpers (strings, records, Markdown,
+Both layers sit on `src/packages/core/src/utils/`: generic helpers (strings, records, Markdown,
 Zod) that know nothing about resumes, letters or the CLI. It imports only
-Node built-ins and libraries, never `src/cli/` or a domain folder. One file
+Node built-ins and libraries, never `src/packages/cli/` or a domain folder. One file
 per topic (`string.ts`, `record.ts`, `markdown.ts`, `schema.ts`), tests
 colocated. A helper belongs here once two folders use it; a helper only one
 platform or tool uses goes in that folder's `utils.ts`.
@@ -121,7 +158,7 @@ Gotchas:
   The export holds only visible content, so `update-resume` must keep what it
   can't show; see `docs/resume-md.md`.
 - The CLI tests that drive the menu, argument parsing, prompts and `runCli` live
-  in one file, `src/cli/cli.test.ts`, with their doubles (fake prompter,
+  in one file, `src/packages/cli/src/cli/cli.test.ts`, with their doubles (fake prompter,
   harness, `withRecordedRuns`). They use the Reactive Resume tools, so
   removing that platform means pointing them at another one.
 - Settings: `RXRESUME_API_KEY`, `RXRESUME_API_URL`, `RXRESUME_APP_URL`,
@@ -141,11 +178,12 @@ Gotchas:
   path.
 - `export-cv`'s PDF comes from Typst (`@myriaddreamin/typst-ts-node-compiler`,
   a native module with a prebuilt binary per platform), never a browser. It
-  can't be bundled, so `bun run build` marks it external (it stays in
-  `dependencies`) and copies `pro.typ` and `fonts/` from
-  `src/json-resume/typst/` to `dist/`, next to `cli.js`. `typst/pdf.ts` finds
-  them next to itself with `new URL("./pro.typ", import.meta.url)` and
-  `"./fonts/"`: beside the module in `src/`, and beside `dist/cli.js`, which
+  can't be bundled, so `resumd-cli`'s build marks it external (it stays in
+  resumd-cli's `dependencies`, which `knip.jsonc` tells knip to accept) and
+  copies `pro.typ` and `fonts/` from core's `src/json-resume/typst/` to
+  `src/packages/cli/dist/`, next to `cli.js`. `typst/pdf.ts` finds them
+  next to itself with `new URL("./pro.typ", import.meta.url)` and
+  `"./fonts/"`: beside the module in core, and beside `dist/cli.js`, which
   inlines it, in the build.
   These are program files, not the user's, so they're read directly rather
   than through `ToolDependencies`. The HTML comes from `jsonresume-theme-pro`,
@@ -169,7 +207,7 @@ it and this list differ, it wins.
 - Inject dependencies (`fetch`, `environmentVariables`, `workingDirectory`, the
   clock, file reads) through `ToolDependencies` rather than reading globals.
 - No ternaries: use `if`/`else` (early returns) or `switch`.
-- Throw a `ResumdError` (`src/utils/error.ts`) with a message that says what
+- Throw a `ResumdError` (`src/packages/core/src/utils/error.ts`) with a message that says what
   went wrong and what to do, and pass the underlying error as `cause`.
   Subclasses such as `PromptCancelled` (Ctrl+C) and `RxResumeApiError` (the
   API's `status` and `code`) exist only where callers tell them apart.
@@ -183,9 +221,9 @@ it and this list differ, it wins.
     mechanism: `newLetter`, `changes`, `httpResponse`, `resumeMd`, not
     `body`, `request`, `response`, `parsed` or `config`.
   - Domain names follow `docs/GLOSSARY.md`, and Reactive Resume's words
-    stay inside `src/rx-resume/`.
+    stay inside the `rx-resume/` folders.
   - The CLI's terms (spec, option, tool arguments, answers, values,
-    dependencies) are defined at the top of `src/cli/types.ts`.
+    dependencies) are defined at the top of `src/packages/cli/src/cli/types.ts`.
 - Tests: Vitest, colocated as `foo.test.ts`. No `mocks.ts` or fixture files:
   each test file declares its own doubles and synthetic data (Jane Doe, Acme
   BV, never a real resume or letter), and tests that would share them live in

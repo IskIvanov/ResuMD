@@ -18,11 +18,13 @@ jobs:
       # Reads the Bun version from packageManager in package.json.
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
-      - name: Test
-        run: bunx vitest run
-      - name: Typecheck
-        run: bun run typecheck
-      - name: Format
-        run: bun run format:check
-      - name: Dead code
-        run: bunx knip
+      # Turborepo's cache from earlier runs, so unchanged packages replay
+      # their results instead of running again.
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+      # Tests, typecheck, build, format check and knip (see turbo.json).
+      - name: Check
+        run: bun run check

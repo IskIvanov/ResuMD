@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import {
   CoverLetterTemplate,
   EnvironmentVariable,
-} from "../rx-resume/api/types.ts";
+} from "@resumd/core/rx-resume/api/types.ts";
 import {
   connectRxResumeTool,
   deleteCoverLetterTool,
@@ -15,7 +15,7 @@ import {
   updateResumeTool,
 } from "../rx-resume/index.ts";
 import { exampleResumeTool, RESUME_MD_TOOLS } from "../resume-md/index.ts";
-import type { EnvironmentVariables } from "../utils/types.ts";
+import type { EnvironmentVariables } from "@resumd/core/utils/types.ts";
 import { promptOptions } from "./prompt.ts";
 import {
   buildMenu,

@@ -24,7 +24,10 @@
  */
 
 import type { z } from "zod";
-import type { EnvironmentVariables, FetchFunction } from "../utils/types.ts";
+import type {
+  EnvironmentVariables,
+  FetchFunction,
+} from "@resumd/core/utils/types.ts";
 
 /** How an option is prompted for, validated and parsed. */
 export enum OptionKind {

@@ -35,7 +35,7 @@ Type `export REPO="$PWD" DEMO=/tmp/resumd-demo; rm -rf "$DEMO"; mkdir "$DEMO"; c
 Enter
 Type `unset RXRESUME_API_KEY RXRESUME_API_URL RXRESUME_APP_URL RXRESUME_DEBUG`
 Enter
-Type `bun() { if [ "$1 $2" = "run cli" ]; then shift 2; command bun --no-env-file "$REPO/src/cli/index.ts" "$@"; else command bun "$@"; fi; }`
+Type `bun() { if [ "$1 $2" = "run cli" ]; then shift 2; command bun --no-env-file "$REPO/src/packages/cli/src/cli/index.ts" "$@"; else command bun "$@"; fi; }`
 Enter
 Type `export PS1="\[\e[1;35m\]resumd\[\e[0m\] $ "; clear`
 Enter
