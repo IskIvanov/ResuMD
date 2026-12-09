@@ -67,15 +67,26 @@ Two layers, on shared utilities:
 - `src/<platform>/`: a destination such as Reactive Resume, together with its
   tools; see Platform and Operation in `docs/GLOSSARY.md`. It imports the CLI
   only for `defineTool` and its types.
-  - `index.ts` declares the platform's tools, each labelled with the
-    platform, and exports their list (`RX_RESUME_TOOLS`), Connect first;
-    `types.ts` and `schema.ts` hold what the tools and operations share.
+  - `tools/`: one file per tool, holding everything only that tool uses:
+    its title and description constants, its options, its `run` and its
+    `defineTool(...)`, labelled with the platform. A tool file exports only
+    the tool.
+  - `platform.ts` exports the platform label (`PLATFORM`) that every tool
+    file imports. Tool files never import from `index.ts`, which imports
+    them, so the import cycle can't leave `PLATFORM` uninitialised.
+  - `index.ts` imports the tools from `tools/` and exports their list
+    (`RX_RESUME_TOOLS`), Connect first. It declares no tool itself.
+  - `types.ts` and `schema.ts` hold what the tools and operations share.
   - `api/`: the client, the settings Connect saves, and the API's schemas
     and types.
   - `operations/<thing>/`: create, update and delete, as functions that take
     the client. They never read tool arguments, files or `process`.
 - `src/resume-md/`: the `Resume.md` parser, shared by any platform, and the
   tools that need no platform (`RESUME_MD_TOOLS`), such as `example-resume`.
+  Its tools follow the same layout: one file each in `tools/`, imported
+  and listed by `index.ts`.
+- Reactive Resume and `resume-md/` still declare their tools in `index.ts`.
+  Move a tool into `tools/` when you next change it.
 
 Both layers sit on `src/utils/`: generic helpers (strings, records, Markdown,
 Zod) that know nothing about resumes, letters or the CLI. It imports only
@@ -88,6 +99,7 @@ platform or tool uses goes in that folder's `utils.ts`.
 | ------------ | ---- |
 | `resume-md/` | `parser.ts` (only `parseResumeMd`: reads Resume.md once into typed logical lines, see `docs/GLOSSARY.md`; `classifyLine` is the only place that decides a line's kind), `schema.ts` (Zod validation), `types.ts`. `index.ts` (`example-resume`, `RESUME_MD_TOOLS`), `example.ts` (Jane Doe's Resume.md, as a string). `index.test.ts`: `example-resume` through its tool arguments, with in-memory files |
 | `rx-resume/` | The Reactive Resume platform. `index.ts` (`connect-rx-resume` and the seven document tools, `RX_RESUME_TOOLS`), `types.ts` (cover-letter text and letter fields), `schema.ts` (`AddressSchema`, `CoverLetterIdSchema`, the letter `.md` schemas). `api/`: `client.ts` (`RxResumeApiClient` with editor links and `checkApiKey`, `RxResumeApiError`), `settings.ts` (`isConnected`, `settingsFor`, `replaceSavedSettings`, `connectRxResume(environmentVariables, fetch, apiCallLog)`), `schema.ts` (API shapes), `types.ts`. `operations/resume/`: `index.ts` (`createResume`, `updateResume`, `previewResumeUpdate`, `deleteResume`), `mapping.ts` (ResumeMd → API `data`, keeping hidden items and what matched stored items hold), `changes.ts` (`compareSections`, `assertNoSectionEmptied`), `layout.ts`. `operations/cover-letter/`: `index.ts` (create, update, delete), `parser.ts`. `index.test.ts`: every tool through its tool arguments, with `recordingFetch`, in-memory files and a stand-in for the Markdown export |
+| `json-resume/` | The JSON Resume platform, with no Connect. `index.ts` (`JSON_RESUME_TOOLS`, importing the tools), `platform.ts` (`PLATFORM`), `tools/` (`generateResumeOptions.ts`: `generate-json-resume`; `exportCvOptions.ts`: `export-cv`), `mapping.ts` (ResumeMd → resume.json), `schema.ts` / `types.ts` (`JsonResume`: one JSON object), `pdf.ts` (`renderProPdf`: Typst, no browser), `typst/` (`pro.typ`, the pro theme's print design, and Source Serif 4 under OFL), `jsonresume-theme-pro.d.ts`. `index.test.ts`: both tools through their tool arguments, with in-memory files and the real Typst compiler |
 | `utils/`     | `string.ts` (`slugify`, `splitList`), `record.ts` (`omitUndefined`, `pickNonEmptyStrings`, `fillDefaults`), `markdown.ts` (`splitSections`), `schema.ts` (`FieldProblem`, `requiredText`, `firstIssue`, `parseOrThrow`), `error.ts` (`describeCaught`), `types.ts` (`ValueOf`, `DefaultEntry`, `EnvironmentVariables`, `FetchFunction`) |
 
 Data flow: `Resume.md` → `create-resume` / `update-resume` →
@@ -127,6 +139,15 @@ Gotchas:
   `.claude/skills/<name> -> ../../.agents/skills/<name>`, and
   `.claude/settings.json` runs the hook scripts by their `.agents/hooks/`
   path.
+- `export-cv`'s PDF comes from Typst (`@myriaddreamin/typst-ts-node-compiler`,
+  a native module with a prebuilt binary per platform), never a browser. It
+  can't be bundled, so `bun run build` marks it external (it stays in
+  `dependencies`) and copies `src/json-resume/typst/` to `dist/typst/`;
+  `pdf.ts` finds the template and fonts next to itself with
+  `new URL("./typst/…", import.meta.url)`, in `src/` and in `dist/` alike.
+  These are program files, not the user's, so they're read directly rather
+  than through `ToolDependencies`. The HTML comes from `jsonresume-theme-pro`,
+  pinned to exactly `0.2.0` and inlined into `dist/cli.js`.
 - Gitignored personal data: `resume/RxResume/Resume.json`, `*.base64.txt`,
   `*.pdf`, `*.docx`, `.env*`.
 
@@ -175,28 +196,7 @@ it and this list differ, it wins.
   first. A hook (`.agents/hooks/tdd-gate.sh`) denies edits to `*.test.ts`
   until the skill is loaded in the session.
 
-## Adding a tool
+## Adding a tool or a platform
 
-1. Declare it with `defineTool(...)` in `src/<platform>/index.ts`, with the
-   platform's `platform` label, and append it to the platform's tool list.
-   A tool that needs no platform leaves `platform` out and goes in
-   `src/resume-md/index.ts` and `RESUME_MD_TOOLS`. `run` throws on failure,
-   reads files with `dependencies.readFile` and prints with
-   `dependencies.log`.
-2. Put its API calls in `src/<platform>/operations/<thing>/index.ts`, as
-   functions that take the client.
-3. Test it first through its tool arguments (for Reactive Resume: `runTool` with
-   `recordingFetch`, in `src/rx-resume/index.test.ts`; for a tool without a
-   platform, `src/resume-md/index.test.ts`).
-4. A new platform's tool list is spread into `tools` in `src/cli/index.ts`,
-   before `RESUME_MD_TOOLS`, with a Connect tool first that saves its
-   settings.
-
-## Removing a platform
-
-1. `rm -r src/<platform>`.
-2. Drop its import and spread in `src/cli/index.ts`, and its `.env.example`
-   variables.
-3. If it was the platform `src/cli/cli.test.ts` drives, point those tests at
-   another platform's tools.
-4. `bun run typecheck && bunx vitest run` pass with nothing else changed.
+Follow [docs/adding-tools.md](docs/adding-tools.md): where a new tool's
+file goes, how it's tested and listed, and how to remove a platform.

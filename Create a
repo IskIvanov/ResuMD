@@ -1,0 +1,5 @@
+- Change the CLI questionair. 
+    - reduce the steps
+
+Code quality:
+ - tools should be moved under tools folder

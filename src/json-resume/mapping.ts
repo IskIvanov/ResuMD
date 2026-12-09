@@ -270,6 +270,8 @@ export function toJsonResume(resumeMd: ResumeMd): JsonObject {
     basics: mapBasics(resumeMd.header, resumeMd.summary),
     work: resumeMd.jobs.map(mapJob),
     education: resumeMd.schools.map(mapSchool),
+        // TODO: links from the markdown file are currently broken
+        
     skills: resumeMd.skillGroups.map(mapSkillGroup),
     projects: resumeMd.projects.map(mapProject),
     certificates: resumeMd.certifications.map(mapCertification),

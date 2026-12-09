@@ -41,6 +41,7 @@ export enum FileExtension {
   Docx = ".docx",
   OpenDocument = ".odt",
   Json = ".json",
+  Html = ".html",
 }
 
 export enum ExitCode {
