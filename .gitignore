@@ -43,3 +43,5 @@ resume.pdf
 
 # Turborepo cache
 .turbo/
+
+images/
