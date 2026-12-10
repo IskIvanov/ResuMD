@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!resume", "!!.claude/worktrees"]
+    "includes": ["**", "!!resume", "!!.claude/worktrees", "!!.claude/skills"]
   },
   "formatter": {
     "enabled": true,
@@ -26,6 +26,11 @@
       "arrowParentheses": "always",
       "bracketSpacing": true,
       "bracketSameLine": false
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   },
   "markdown": {
