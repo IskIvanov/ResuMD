@@ -12,6 +12,11 @@
       // The build keeps it out of dist/cli.js, so the published CLI loads it
       // at run time through core's Typst PDF code.
       "ignoreDependencies": ["@myriaddreamin/typst-ts-node-compiler"]
+    },
+    "src/apps/web": {
+      // shadcn components are a library: they export helpers such as
+      // buttonVariants for the components added later to import.
+      "entry": ["src/components/ui/*.tsx"]
     }
   }
 }

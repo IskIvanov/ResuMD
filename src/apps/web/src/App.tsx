@@ -1,5 +1,9 @@
 import { EXAMPLE_RESUME_MD } from "@resumd/core/resume-md/example.ts";
 import { parseResumeMd } from "@resumd/core/resume-md/parser.ts";
+import { Button } from "@/components/ui/button.tsx";
+
+const REPOSITORY_URL = "https://github.com/IskIvanov/ResuMD";
+const REPOSITORY_LINK_TEXT = "View on GitHub";
 
 const resumeMd = parseResumeMd(EXAMPLE_RESUME_MD);
 
@@ -15,6 +19,13 @@ export function App(): React.JSX.Element {
           </li>
         ))}
       </ul>
+      <Button
+        nativeButton={false}
+        render={<a href={REPOSITORY_URL} />}
+        variant="outline"
+      >
+        {REPOSITORY_LINK_TEXT}
+      </Button>
     </main>
   );
 }
