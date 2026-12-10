@@ -167,6 +167,33 @@ More tools without a platform:
 - `example-cover-letter`: writes an example cover-letter `.md` to fill in,
   like `example-resume` does for `Resume.md`.
 
+### Web UI (planned, not built yet)
+
+> **Status: planned.** None of this works yet. `src/apps/web` holds only an
+> empty Vite + React scaffold; use the CLI for now.
+
+The plan is a minimal web app for editing `Resume.md` in the browser, on the
+same `@resumd/core` parser as the CLI. It will have:
+
+- **Editor (right):** a Markdown editor
+  ([react-md-editor](https://github.com/uiwjs/react-md-editor)) whose toolbar
+  shows on hover. A new CV will start from the example resume.
+- **Control panel (left):** AI suggestions to accept or change, the edit
+  history, and a PDF download (React PDF first).
+- **Top bar:** search, open, close and create CVs, and download the current
+  one.
+- **Saving:** every save will run `parseResumeMd`. If it fails, a toast will
+  name the line to fix and nothing will be saved; if it passes, the save will
+  be stored as a new version in a local database table, so each write can be
+  viewed or restored.
+- **AI suggestions:** an LLM will turn your recent GitHub or GitLab activity
+  into suggested bullets.
+- **Components:** [shadcn/ui](https://ui.shadcn.com), shared as a
+  `src/packages/ui` workspace package.
+
+Planned order: editor and parser checks, then versioned saves and history,
+then PDF download, then AI suggestions.
+
 ## Contributing
 
 Bug reports, fixes, docs and new platforms are welcome. See
