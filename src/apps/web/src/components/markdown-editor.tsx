@@ -18,7 +18,8 @@ export const MarkdownEditor = () => {
       value={markdown}
       onChange={setMarkdown}
       color="primary"
-      fullscreen={true}
+      fullscreen={false}
+      height="100%"
       data-color-mode="light"
       commands={MD_COMMANDS}
     />
