@@ -65,8 +65,21 @@ package adds the `test` and `typecheck` scripts and the `tsconfig.json`;
   tool: each platform's `index.ts`, `tools/` and tool tests. It lists
   `@resumd/core` as a `workspace:*` devDependency, because the build inlines
   it into `dist/cli.js`; the published package never depends on it.
-- An app (`src/apps/<name>/`) adds `"@resumd/core": "workspace:*"` to its
-  `dependencies` and imports core the same way.
+- `src/packages/ui/` (`@resumd/ui`, private, never published): the shared
+  React components, every shadcn/ui component (Base UI, Tailwind v4) and
+  the hooks they use, plus the theme in `src/styles/globals.css`. Like
+  core, its `exports` map serves the source:
+  `import { Sidebar } from "@resumd/ui/components/sidebar.tsx"`. Its own
+  files import each other by that package name too, as shadcn's monorepo
+  layout expects. `globals.css` has an `@source` that makes Tailwind scan
+  the package's components, so an app imports the stylesheet with one
+  line: `@import "@resumd/ui/styles/globals.css";`. To add a shadcn
+  component, run `bunx shadcn@latest add <name>` from `src/apps/web/`; the
+  `components.json` there sends it to this package.
+- An app (`src/apps/<name>/`) adds `"@resumd/core": "workspace:*"` (and
+  `"@resumd/ui": "workspace:*"` for a React app) to its `dependencies` and
+  imports them the same way. Its `src/components/` holds only that app's
+  own components, such as the web app's `markdown-editor.tsx`.
 
 Two layers, on shared utilities:
 

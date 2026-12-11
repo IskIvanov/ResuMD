@@ -13,10 +13,11 @@
       // at run time through core's Typst PDF code.
       "ignoreDependencies": ["@myriaddreamin/typst-ts-node-compiler"]
     },
-    "src/apps/web": {
-      // shadcn components are a library: they export helpers such as
-      // buttonVariants for the components added later to import.
-      "entry": ["src/components/ui/*.tsx"]
+    "src/packages/ui": {
+      // shadcn components are a library: its exports map makes every file
+      // public, and helpers such as buttonVariants wait for the apps and
+      // components added later to import them.
+      "entry": ["src/**/*.{ts,tsx}"]
     }
   }
 }
