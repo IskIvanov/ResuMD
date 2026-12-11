@@ -1,4 +1,4 @@
-import { PLATFORM } from "../index.ts";
+import { PLATFORM } from "../platform.ts";
 import { defineTool } from "../../cli/define-tool.ts";
 import {
   OptionKind,
