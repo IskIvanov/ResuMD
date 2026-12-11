@@ -1,31 +1,32 @@
 import { EXAMPLE_RESUME_MD } from "@resumd/core/resume-md/example.ts";
 import { parseResumeMd } from "@resumd/core/resume-md/parser.ts";
-import { Button } from "@/components/ui/button.tsx";
+import { MarkdownEditor } from "./components/ui/markdown-editor";
+
 
 const REPOSITORY_URL = "https://github.com/IskIvanov/ResuMD";
 const REPOSITORY_LINK_TEXT = "View on GitHub";
 
 const resumeMd = parseResumeMd(EXAMPLE_RESUME_MD);
 
+const Layout = () => {
+  return (
+    <div className="flex flex-col h-screen">
+      <div className="flex-1">
+        <MarkdownEditor />
+      </div>
+    </div>
+  );
+};
 export function App(): React.JSX.Element {
   return (
     <main>
-      <h1>{resumeMd.header.name}</h1>
-      <h2>{resumeMd.header.headline}</h2>
-      <ul>
-        {resumeMd.jobs.map((job) => (
-          <li key={`${job.company}-${job.role}`}>
-            {job.role}, {job.company}
-          </li>
-        ))}
-      </ul>
-      <Button
-        nativeButton={false}
-        render={<a href={REPOSITORY_URL} />}
-        variant="outline"
-      >
-        {REPOSITORY_LINK_TEXT}
-      </Button>
+      {/* md editor that takes the left side of the screen */}
+      <Layout />
+      <MarkdownEditor />
+      {/* Layout */}
+      
+      {/* Layout component that splits the screen in two parts collapsible sidebar and editor */}
+      {/* <Footer href={REPOSITORY_URL} text={REPOSITORY_LINK_TEXT} /> */}
     </main>
   );
 }
