@@ -8,7 +8,7 @@ export function App(): React.JSX.Element {
     <main>
       <Layout sidebarContent={SIDEBAR_PLACEHOLDER}>
         <MarkdownEditor />
-       </Layout>
+      </Layout>
       {/* <Footer href={REPOSITORY_URL} text={REPOSITORY_LINK_TEXT} /> */}
     </main>
   );
