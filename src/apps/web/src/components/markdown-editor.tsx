@@ -1,4 +1,3 @@
-import { EXAMPLE_RESUME_MD } from "@resumd/core/resume-md/example.js";
 import MDEditor, { type ICommand, commands } from "@uiw/react-md-editor";
 import { useState } from "react";
 
@@ -10,9 +9,9 @@ const MD_COMMANDS: ICommand[] = [
   commands.italic,
   commands.strikethrough,
 ];
-export const MarkdownEditor = () => {
+export const MarkdownEditor: React.FC<{ initialMarkdown?: string }> = ({ initialMarkdown = "" }) => {
   // TODO: Replace with a button that inserts the example resume md and initialy the state is empty.
-  const [markdown, setMarkdown] = useState(EXAMPLE_RESUME_MD);
+  const [markdown, setMarkdown] = useState(initialMarkdown);
   return (
     <MDEditor
       value={markdown}
