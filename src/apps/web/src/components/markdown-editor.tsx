@@ -1,6 +1,6 @@
+import { MD_COMMANDS } from "@/types/markdown-commands";
 import MDEditor from "@uiw/react-md-editor";
 import { useState } from "react";
-import { MD_COMMANDS } from "../types/markdown-commands.ts";
 
 export const MarkdownEditor: React.FC<{ initialMarkdown?: string }> = ({
   initialMarkdown = "",
