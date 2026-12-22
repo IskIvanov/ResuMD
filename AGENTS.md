@@ -248,6 +248,10 @@ it and this list differ, it wins.
   work one red → green slice at a time. No logic without a failing test
   first. A hook (`.agents/hooks/tdd-gate.sh`) denies edits to `*.test.ts`
   until the skill is loaded in the session.
+- Browser debugging: never start or connect to a Chrome or Firefox remote
+  debugging session (such as the `chrome-devtools` tools) unless the user asks
+  for it. Check changes with tests, typecheck and lint, and say what still
+  needs a look in the browser.
 
 ## Adding a tool or a platform
 
