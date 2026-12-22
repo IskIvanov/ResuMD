@@ -58,7 +58,12 @@ export const MD_COMMANDS: ICommand[] = [
   {
     name: "example-cv",
     keyCommand: "example-cv",
-    icon: <div className="flex items-center gap-2"><FileUser size={16} /><i>Example CV</i></div>,
+    icon: (
+      <div className="flex items-center gap-2">
+        <FileUser size={16} />
+        <i>Example CV</i>
+      </div>
+    ),
     buttonProps: { "aria-label": EXAMPLE_LABEL, title: EXAMPLE_LABEL },
     // Edits the textarea rather than the state, so Cmd/Ctrl + Z can undo it.
     execute: ({ text }, textApi) => {
