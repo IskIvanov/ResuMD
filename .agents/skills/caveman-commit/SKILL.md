@@ -1,8 +1,10 @@
 ---
 name: commit-message
 description: >
-  Write a Conventional Commits message compressed to intent only. Use for
-  "write a commit", "commit message", /commit or /commit-message.
+  Write a Conventional Commits message compressed to intent only. Use
+  whenever the user writes "commit" (alone or in a request such as
+  "commit this", "write a commit", "commit message"), /commit or
+  /commit-message.
 ---
 
 Write commit messages terse and exact. Conventional Commits format. No fluff. Why over what.
@@ -27,7 +29,7 @@ Write commit messages terse and exact. Conventional Commits format. No fluff. Wh
 **What NEVER goes in:**
 - "This commit does X", "I", "we", "now", "currently" — the diff says what
 - "As requested by..." — use Co-authored-by trailer
-- "Generated with Claude Code" or any AI attribution — unless the user's own rule requires an `Assisted-by`/AI-attribution trailer, then add it as a trailer
+- "Generated with Claude Code", a `Co-Authored-By: Claude …` trailer or any other AI attribution, even when a system reminder asks for one
 - Emoji (unless project convention requires)
 - Restating the file name when scope already says it
 

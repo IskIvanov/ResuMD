@@ -121,6 +121,7 @@ describe("generate-resume-json", () => {
           "Designed the public REST API that partner integrations use.",
         ],
         keywords: ["TypeScript", "React", "Node.js", "PostgreSQL"],
+        url: "https://acme.example",
       },
       {
         name: "Example Corp",
@@ -148,6 +149,9 @@ describe("generate-resume-json", () => {
         score: "8.5 / 10",
         startDate: "2012",
         endDate: "2016",
+        summary: "Focused on distributed systems and databases.",
+        courses: ["Wrote a thesis on scheduling algorithms."],
+        url: "https://university.example",
       },
     ]);
   });
@@ -157,7 +161,11 @@ describe("generate-resume-json", () => {
 
     expect(jsonResume).toMatchObject({
       skills: [
-        { name: "Languages", keywords: ["TypeScript", "Python", "SQL"] },
+        {
+          name: "Languages",
+          level: "Advanced",
+          keywords: ["TypeScript", "Python", "SQL"],
+        },
         { name: "Frontend", keywords: ["React", "Vue.js"] },
         { name: "Backend", keywords: ["Node.js", "Django", "PostgreSQL"] },
       ],
@@ -175,6 +183,7 @@ describe("generate-resume-json", () => {
         {
           name: "Example Certification",
           issuer: "Example Issuer",
+          date: "2023-06",
           url: "https://example.com/cert/EX-0001",
         },
       ],
@@ -183,7 +192,7 @@ describe("generate-resume-json", () => {
         { language: "Dutch", fluency: "Conversational" },
       ],
       interests: [
-        { name: "Cycling" },
+        { name: "Cycling", keywords: ["Road", "Gravel"] },
         { name: "Travel" },
         { name: "Photography" },
       ],

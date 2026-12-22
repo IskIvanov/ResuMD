@@ -1,10 +1,11 @@
 /**
  * example.ts
  *
- * The Resume.md that example-resume writes: Jane Doe's, in the hand-written
- * format, with every section the parser reads, for a person to fill in. It
- * lives in code rather than a `.md` file because `.gitignore` blocks `*.md`
- * and a single-file build ships only code.
+ * The Resume.md that example-resume writes: Jane Doe's, with every section and
+ * field the parser reads, for a person to fill in. It is in the hand-written
+ * format, except where only the exported one can hold a field, such as a
+ * skill's proficiency. It lives in code rather than a `.md` file because
+ * `.gitignore` blocks `*.md` and a single-file build ships only code.
  */
 
 /** Jane Doe's Resume.md, which parseResumeMd accepts. */
@@ -12,7 +13,8 @@ export const EXAMPLE_RESUME_MD = `# Jane Doe
 
 **Software Engineer**
 
-jane.doe@example.com | +31 6 12345678 | Amsterdam, Netherlands | example.com
+jane.doe@example.com | +31 6 12345678 | Amsterdam, Netherlands |
+[example.com](https://example.com)
 [LinkedIn](https://linkedin.com/in/jane-doe) |
 [GitHub](https://github.com/jane-doe)
 
@@ -32,6 +34,8 @@ the interface people use every day.
 **Senior Software Engineer** | 01/2021 – Present
 
 Acme BV makes scheduling software for clinics across Europe.
+
+https://acme.example
 
 - Led the move of a legacy dashboard to a typed component library, cutting
   release time in half.
@@ -56,11 +60,9 @@ Acme BV makes scheduling software for clinics across Europe.
 
 ## Technical Skills
 
-**Languages:** TypeScript, Python, SQL
-
-**Frontend:** React, Vue.js
-
-**Backend:** Node.js, Django, PostgreSQL
+- **Languages** — Advanced: TypeScript, Python, SQL
+- **Frontend** — Advanced: React, Vue.js
+- **Backend** — Intermediate: Node.js, Django, PostgreSQL
 
 ---
 
@@ -71,6 +73,12 @@ Acme BV makes scheduling software for clinics across Europe.
 **Bachelor's degree, Computer Science** | 2012 – 2016
 
 **Grade:** 8.5 / 10
+
+Focused on distributed systems and databases.
+
+- Wrote a thesis on scheduling algorithms.
+
+[Example University](https://university.example)
 
 ---
 
@@ -88,7 +96,7 @@ A small tool that turns a Markdown file into a printable resume.
 
 ## Certifications
 
-### Example Certification — Example Issuer
+### Example Certification — Example Issuer (06/2023)
 
 What the certification covers, in one sentence.
 
@@ -100,14 +108,16 @@ What the certification covers, in one sentence.
 
 ## Languages
 
-- English — Native
-- Dutch — Conversational
+- English — Native (5/5)
+- Dutch — Conversational (3/5)
 
 ---
 
 ## Interests
 
-Cycling · Travel · Photography
+- **Cycling**: Road, Gravel
+- **Travel**: Hiking, City trips
+- **Photography**: Landscape, Street
 
 ---
 

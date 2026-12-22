@@ -65,8 +65,21 @@ package adds the `test` and `typecheck` scripts and the `tsconfig.json`;
   tool: each platform's `index.ts`, `tools/` and tool tests. It lists
   `@resumd/core` as a `workspace:*` devDependency, because the build inlines
   it into `dist/cli.js`; the published package never depends on it.
-- An app (`src/apps/<name>/`) adds `"@resumd/core": "workspace:*"` to its
-  `dependencies` and imports core the same way.
+- `src/packages/ui/` (`@resumd/ui`, private, never published): the shared
+  React components, every shadcn/ui component (Base UI, Tailwind v4) and
+  the hooks they use, plus the theme in `src/styles/globals.css`. Like
+  core, its `exports` map serves the source:
+  `import { Sidebar } from "@resumd/ui/components/sidebar.tsx"`. Its own
+  files import each other by that package name too, as shadcn's monorepo
+  layout expects. `globals.css` has an `@source` that makes Tailwind scan
+  the package's components, so an app imports the stylesheet with one
+  line: `@import "@resumd/ui/styles/globals.css";`. To add a shadcn
+  component, run `bunx shadcn@latest add <name>` from `src/apps/web/`; the
+  `components.json` there sends it to this package.
+- An app (`src/apps/<name>/`) adds `"@resumd/core": "workspace:*"` (and
+  `"@resumd/ui": "workspace:*"` for a React app) to its `dependencies` and
+  imports them the same way. Its `src/components/` holds only that app's
+  own components, such as the web app's `markdown-editor.tsx`.
 
 Two layers, on shared utilities:
 
@@ -235,6 +248,10 @@ it and this list differ, it wins.
   work one red → green slice at a time. No logic without a failing test
   first. A hook (`.agents/hooks/tdd-gate.sh`) denies edits to `*.test.ts`
   until the skill is loaded in the session.
+- Browser debugging: never start or connect to a Chrome or Firefox remote
+  debugging session (such as the `chrome-devtools` tools) unless the user asks
+  for it. Check changes with tests, typecheck and lint, and say what still
+  needs a look in the browser.
 
 ## Adding a tool or a platform
 
