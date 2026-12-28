@@ -1,4 +1,5 @@
-import { Context, Env, Hono } from 'hono'
+import { type Context, type Env, Hono } from 'hono'
+import { validateResumeMd } from '@resumd/core/resume-md/schema.ts'
 
 const app = new Hono()
 
@@ -9,6 +10,8 @@ app.get('/', (context: Context<Env>) => {
 app.post('/validate', async (context: Context<Env>) => {
   const markdown = context.req.raw.body
   console.log(markdown)
-  return context.json({ isValid: true })
+  const isValid = validateResumeMd(markdown)
+  console.log(isValid)
+  return context.json({ isValid })
 })
 export default app
