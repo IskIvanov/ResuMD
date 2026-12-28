@@ -1,10 +1,17 @@
 {
   "name": "server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "bun run --hot src/index.ts"
+    "dev": "bun run --hot src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "hono": "^5.0.0"
+    "hono": "^5.0.0",
+    "@resumd/core": "workspace:*",
+    "@resumd/ui": "workspace:*"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
