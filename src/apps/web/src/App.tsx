@@ -73,6 +73,7 @@ export function App(): React.JSX.Element {
 
   // save button will save your current changes and it will show the last saved event on a timeline, only is
   const onResumeSave = () => {
+    // fetchAPI()
     console.log("Saving...");
   };
 

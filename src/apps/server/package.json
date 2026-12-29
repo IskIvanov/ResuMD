@@ -9,12 +9,14 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "hono": "^5.0.0",
     "@resumd/core": "workspace:*",
-    "@resumd/ui": "workspace:*"
+    "@resumd/ui": "workspace:*",
+    "drizzle-orm": "^1.0.0-rc.6",
+    "hono": "^5.0.0"
   },
   "devDependencies": {
     "@hono/cli": "^1.0.0",
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "drizzle-kit": "^1.0.0-rc.6"
   }
 }
