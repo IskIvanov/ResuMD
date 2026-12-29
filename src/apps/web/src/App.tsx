@@ -1,3 +1,4 @@
+import { AppSidebar } from "./components/app-sidebar.tsx";
 import { Footer } from "./components/footer.tsx";
 import { Layout } from "./components/layout.tsx";
 import { MarkdownEditor } from "./components/markdown-editor";
@@ -7,7 +8,7 @@ useState } from 'react';
 import { fetchAPI, HttpMethod } from "./api/fetch-api.ts";
 import { z } from "zod";
 
-const SIDEBAR_PLACEHOLDER = "Skeleton for the sidebar content";
+const APP_TITLE = "resumd";
 const REPOSITORY_URL = "https://github.com/resumd/resumd";
 const REPOSITORY_LINK_TEXT = "Copyright 2026 ResuMD";
 
@@ -44,11 +45,16 @@ export function App(): React.JSX.Element {
         // creating a debounce event while typing
 
   return (
-    <main>
-      <Layout sidebarContent={<VersionControl/>}>
-        <MarkdownEditor markdown={markdown} setMarkdown={setMarkdown} />
-      </Layout>
-      <Footer href={REPOSITORY_URL} text={REPOSITORY_LINK_TEXT} />
-    </main>
+    <Layout
+      title={APP_TITLE}
+      sidebar={
+        <AppSidebar title={APP_TITLE}>
+          <VersionControl />
+        </AppSidebar>
+      }
+      footer={<Footer href={REPOSITORY_URL} text={REPOSITORY_LINK_TEXT} />}
+    >
+      <MarkdownEditor markdown={markdown} setMarkdown={setMarkdown} />
+    </Layout>
   );
 }
