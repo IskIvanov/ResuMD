@@ -4,6 +4,7 @@ import {
   SidebarTrigger,
 } from "@resumd/ui/components/sidebar.tsx";
 import type { ReactNode } from "react";
+import { Toaster } from "@resumd/ui/components/toast.tsx";
 
 type LayoutProps = {
   title: string;
@@ -28,7 +29,7 @@ export const Layout = ({
           <div className="min-h-0 h-full flex-1">{children}</div>
         </SidebarInset>
       </SidebarProvider>
-      <Toa
+      <Toaster />
       {footer}
     </div>
   );
