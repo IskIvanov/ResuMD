@@ -6,7 +6,13 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!resume", "!!.claude/worktrees", "!!.claude/skills"]
+    "includes": [
+      "**",
+      "!!resume",
+      "!!.claude/worktrees",
+      "!!.claude/skills",
+      "!!src/apps/server/drizzle"
+    ]
   },
   "formatter": {
     "enabled": true,

@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "72f924f7-4418-42eb-aeaa-555c0d0eb221",
+  "prevIds": [
+    "975d9ba2-a1d5-470c-9af2-0b24efcfe741"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "resume_versions",
+        "resume"
+      ],
+      "writes": [
+        "s|col|public.resume_versions.resume",
+        "n|col|public.resume_versions.resume",
+        "e|col|public.resume_versions.resume"
+      ],
+      "reads": [
+        "n|tbl|public.resume_versions",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "resume_versions",
+        "name": "resume",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

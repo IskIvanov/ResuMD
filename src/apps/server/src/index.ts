@@ -27,12 +27,12 @@ app.post("/validate", async (context: Context<Env>) => {
 });
 
 // saves a new version of the cv
-app.post("/save", async (context: Context<Env>) => {
-  const { markdown } = await context.req.json<{ markdown: string }>();
-  try {
-    // check if the markdown is valid if it is valid store it in a db
-    // add a db schema for the markdown
-  } catch (caught) {}
-  // save the markdown into a database
-});
+// app.post("/save", async (context: Context<Env>) => {
+//   // const { markdown } = await context.req.json<{ markdown: string }>();
+//   try {
+//     // check if the markdown is valid if it is valid store it in a db
+//     // add a db schema for the markdown
+//   } catch (caught) {}
+//   // save the markdown into a database
+// });
 export default app;
