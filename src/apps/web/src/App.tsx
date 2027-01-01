@@ -26,7 +26,6 @@ export function App(): React.JSX.Element {
   useEffect(() => {
     if (markdown === lastCheckedMarkdown.current) return;
     lastCheckedMarkdown.current = markdown;
-    const abortController = new AbortController();
     // Handler that check that each edit on the resume is valid. if it is not throws an error
     const validate = async (): Promise<void> => {
       try {
@@ -34,7 +33,6 @@ export function App(): React.JSX.Element {
           method: HttpMethod.POST,
           body: { markdown },
           responseSchema: ValidationSchema,
-          signal: abortController.signal,
         });
         toast.add({
           title: "Success",
@@ -42,7 +40,6 @@ export function App(): React.JSX.Element {
           timeout: 3000,
         });
       } catch (caught) {
-        if (abortController.signal.aborted) return;
         toast.add({
           title: "Validation Error",
           description: describeCaught(caught),
@@ -55,10 +52,7 @@ export function App(): React.JSX.Element {
 
     // debounce validation request during typing
     const validationTimer = setTimeout(validate, VALIDATION_DELAY_MILLISECONDS);
-    return () => {
-      clearTimeout(validationTimer);
-      abortController.abort();
-    };
+    return () => clearTimeout(validationTimer);
   }, [markdown]);
 
   // save button will save your current changes and it will show the last saved event on a timeline, only is
