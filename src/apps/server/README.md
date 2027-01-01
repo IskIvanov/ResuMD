@@ -54,3 +54,14 @@ bun run db:migrate    # applies it to DATABASE_URL
 ```
 
 Commit the whole migration folder, and never edit one a database has run.
+
+To browse and edit the rows, start Drizzle Studio from this folder:
+
+```sh
+bun run db:studio
+```
+
+It reads `DATABASE_URL` from `.env`, like the other `db:` scripts, and
+prints a link to https://local.drizzle.studio; open it to see the tables.
+The studio listens on port 4983; pass `--port` for another one
+(`bun run db:studio --port 5000`). Stop it with Ctrl+C.

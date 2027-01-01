@@ -6,6 +6,7 @@ import { validateResumeMd } from "@resumd/core/resume-md/schema.ts";
 import type { Logger } from "pino";
 import { requestLogger } from "./logger.ts";
 import type { NewResumeVersion } from "./db/queries/insert.ts";
+import type { ResumeVersionSummary } from "./db/queries/select.ts";
 
 const UNHANDLED_ERROR = "Internal Server Error";
 const BODY_NOT_JSON = "The request body must be JSON.";
@@ -21,9 +22,13 @@ type SaveResumeVersion = (
   newResumeVersion: NewResumeVersion,
 ) => Promise<number | undefined>;
 
+/** Every saved Version, newest first. */
+type ListResumeVersions = () => Promise<ResumeVersionSummary[]>;
+
 export function createApp(
   logger: Logger,
   saveResumeVersion: SaveResumeVersion,
+  listResumeVersions: ListResumeVersions,
 ): Hono {
   const app = new Hono();
   app.use(requestLogger(logger));
@@ -35,6 +40,11 @@ export function createApp(
 
   app.get("/", (context: Context<Env>) => {
     return context.text("Server is running...");
+  });
+
+  app.get("/timeline", async (context: Context<Env>) => {
+    const versions = await listResumeVersions();
+    return context.json({ versions });
   });
 
   // Validates the markdown agains the resumd schema.

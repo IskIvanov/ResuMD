@@ -6,6 +6,7 @@
   "scripts": {
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
     "dev": "bun run --hot src/index.ts | pino-pretty",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
