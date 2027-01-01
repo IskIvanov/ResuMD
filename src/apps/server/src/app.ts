@@ -20,7 +20,7 @@ const SAVE_REJECTED_INVALID = "Resume not saved: invalid Resume.md";
 /** Saves a Version and answers with its id. */
 type SaveResumeVersion = (
   newResumeVersion: NewResumeVersion,
-) => Promise<number | undefined>;
+) => Promise<string | undefined>;
 
 /** Every saved Version, newest first. */
 type ListResumeVersions = () => Promise<ResumeVersionSummary[]>;

@@ -18,8 +18,8 @@ const DATE_FORMAT = new Intl.DateTimeFormat(undefined, {
 
 type VersionTimelineProps = {
   versions: ResumeVersion[];
-  selectedVersionId: number | undefined;
-  onSelect: (versionId: number) => void;
+  selectedVersionId: string | undefined;
+  onSelect: (versionId: string) => void;
 };
 
 export const VersionTimeline = ({
