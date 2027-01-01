@@ -16,13 +16,21 @@ const REPOSITORY_LINK_TEXT = "ResuMD";
 const VALIDATION_DELAY_MILLISECONDS = 500;
 const VALIDATE_ENDPOINT = "/validate";
 const ValidationSchema = z.object({ isValid: z.boolean() });
+const SAVE_ENDPOINT = "/save";
+const SAVED_TITLE = "Saved";
+const SAVE_ERROR_TITLE = "Save Error";
+const SAVE_FAILED = "The resume was not saved. Try again.";
+// `saved` names what the server stored, when it says.
+const SaveSchema = z.object({
+  success: z.boolean(),
+  saved: z.string().optional(),
+});
 
 // When a user sends an event
 export function App(): React.JSX.Element {
   const [markdown, setMarkdown] = useState<string>("");
   const lastCheckedMarkdown = useRef<string>(markdown);
 
-  // TODO: extract the validation to a hook.
   useEffect(() => {
     if (markdown === lastCheckedMarkdown.current) return;
     lastCheckedMarkdown.current = markdown;
@@ -56,13 +64,28 @@ export function App(): React.JSX.Element {
   }, [markdown]);
 
   // save button will save your current changes and it will show the last saved event on a timeline, only is
-  const onResumeSave = () => {
-    console.log("Saving...");
-    fetchAPI("/save", {
-      method: HttpMethod.POST,
-      responseSchema: z.object({ success: z.boolean() }),
-      body: { lastCheckedMarkdown },
-    });
+  const onResumeSave = async (): Promise<void> => {
+    try {
+      const { success, saved } = await fetchAPI(SAVE_ENDPOINT, {
+        method: HttpMethod.POST,
+        body: { markdown },
+        responseSchema: SaveSchema,
+      });
+      if (!success) throw new Error(SAVE_FAILED);
+      toast.add({
+        title: SAVED_TITLE,
+        description: saved,
+        type: "success",
+        timeout: 3000,
+      });
+    } catch (caught) {
+      toast.add({
+        title: SAVE_ERROR_TITLE,
+        description: describeCaught(caught),
+        type: "error",
+        timeout: 5000,
+      });
+    }
   };
 
   return (
