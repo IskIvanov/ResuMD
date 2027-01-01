@@ -18,7 +18,8 @@
     "@uiw/react-md-editor": "^4.2.6",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/react": "^19.3.0",

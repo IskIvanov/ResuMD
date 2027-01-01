@@ -8,7 +8,6 @@
 
 import { z } from "zod";
 import { parseOrThrow, requiredText, FieldProblem } from "../utils/schema.ts";
-import type { ResumeMd } from "./types.ts";
 
 const ERROR_HEADING = "Invalid Resume.md:";
 /** Most references a job may list. */
@@ -145,6 +144,8 @@ export const ResumeMdSchema = z.object({
  * // Error: Invalid Resume.md:
  * //   jobs: needs at least one entry
  */
-export function validateResumeMd(resumeMd: unknown): ResumeMd {
+export function validateResumeMd(
+  resumeMd: unknown,
+): z.infer<typeof ResumeMdSchema> {
   return parseOrThrow(ResumeMdSchema, resumeMd, ERROR_HEADING);
 }

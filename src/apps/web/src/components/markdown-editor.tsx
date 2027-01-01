@@ -1,15 +1,19 @@
 import { MD_COMMANDS } from "@/types/markdown-commands";
 import MDEditor from "@uiw/react-md-editor";
-import { useState } from "react";
 
-export const MarkdownEditor: React.FC<{ initialMarkdown?: string }> = ({
-  initialMarkdown = "",
+interface MarkdownEditorProps {
+  markdown: string;
+  setMarkdown: (markdown: string) => void;
+}
+
+export const MarkdownEditor: React.FC<MarkdownEditorProps> = ({
+  markdown,
+  setMarkdown,
 }) => {
-  const [markdown, setMarkdown] = useState(initialMarkdown);
   return (
     <MDEditor
       value={markdown}
-      onChange={setMarkdown}
+      onChange={setMarkdown as (value: string | undefined) => void}
       color="primary"
       fullscreen={false}
       height="100%"

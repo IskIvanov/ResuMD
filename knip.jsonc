@@ -13,6 +13,12 @@
       // at run time through core's Typst PDF code.
       "ignoreDependencies": ["@myriaddreamin/typst-ts-node-compiler"]
     },
+    "src/apps/server": {
+      // The connection /save will use; nothing imports it until then.
+      "entry": ["src/db/client.ts"],
+      // Run by hand with bunx, as this folder's AGENTS.md describes.
+      "ignoreDependencies": ["@hono/cli"]
+    },
     "src/packages/ui": {
       // shadcn components are a library: its exports map makes every file
       // public, and helpers such as buttonVariants wait for the apps and
