@@ -76,6 +76,9 @@ package adds the `test` and `typecheck` scripts and the `tsconfig.json`;
   line: `@import "@resumd/ui/styles/globals.css";`. To add a shadcn
   component, run `bunx shadcn@latest add <name>` from `src/apps/web/`; the
   `components.json` there sends it to this package.
+  `shadcn` itself is not a dependency: `src/styles/shadcn.css` is a local
+  copy of its `tailwind.css`. If `add` puts `shadcn` back in
+  `package.json`, remove it.
 - An app (`src/apps/<name>/`) adds `"@resumd/core": "workspace:*"` (and
   `"@resumd/ui": "workspace:*"` for a React app) to its `dependencies` and
   imports them the same way. Its `src/components/` holds only that app's
