@@ -2,13 +2,15 @@ import { AppSidebar } from "./components/app-sidebar.tsx";
 import { Footer } from "./components/footer.tsx";
 import { Layout } from "./components/layout.tsx";
 import { MarkdownEditor } from "./components/markdown-editor";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { toast } from "@resumd/ui/components/toast.js";
 import { describeCaught } from "@resumd/core/utils/error.js";
 import { Button } from "@resumd/ui/components/button.tsx";
 import { SaveIcon } from "lucide-react";
 import { fetchAPI, HttpMethod } from "./api/fetch-api.ts";
+import { fetchTimeline, type ResumeVersion } from "./api/timeline.ts";
+import { VersionTimeline } from "./components/version-timeline.tsx";
 
 const APP_TITLE = "resumd";
 const REPOSITORY_URL = "https://github.com/IskIvanov/ResuMD";
@@ -20,6 +22,7 @@ const SAVE_ENDPOINT = "/save";
 const SAVED_TITLE = "Saved";
 const SAVE_ERROR_TITLE = "Save Error";
 const SAVE_FAILED = "The resume was not saved. Try again.";
+const TIMELINE_ERROR_TITLE = "Timeline Error";
 // `saved` names what the server stored, when it says.
 const SaveSchema = z.object({
   success: z.boolean(),
@@ -30,6 +33,25 @@ const SaveSchema = z.object({
 export function App(): React.JSX.Element {
   const [markdown, setMarkdown] = useState<string>("");
   const lastCheckedMarkdown = useRef<string>(markdown);
+  const [versions, setVersions] = useState<ResumeVersion[]>([]);
+  const [selectedVersionId, setSelectedVersionId] = useState<number>();
+
+  const refreshTimeline = useCallback(async (): Promise<void> => {
+    try {
+      setVersions(await fetchTimeline());
+    } catch (caught) {
+      toast.add({
+        title: TIMELINE_ERROR_TITLE,
+        description: describeCaught(caught),
+        type: "error",
+        timeout: 5000,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshTimeline();
+  }, [refreshTimeline]);
 
   useEffect(() => {
     if (markdown === lastCheckedMarkdown.current) return;
@@ -78,6 +100,8 @@ export function App(): React.JSX.Element {
         type: "success",
         timeout: 3000,
       });
+      // Reports its own failure: the save has already succeeded.
+      await refreshTimeline();
     } catch (caught) {
       toast.add({
         title: SAVE_ERROR_TITLE,
@@ -92,12 +116,20 @@ export function App(): React.JSX.Element {
     <Layout
       title={APP_TITLE}
       sidebar={
-        <AppSidebar title={APP_TITLE}>
-          <div className="flex justify-center absolute bottom-0 left-0 right-0 p-4 w-full ">
+        <AppSidebar
+          title={APP_TITLE}
+          footer={
             <Button className="w-full" onClick={onResumeSave}>
               <SaveIcon className="w-4 h-4" /> Save
             </Button>
-          </div>
+          }
+        >
+          {/* Only marks the Version for now: opening it needs its own query. */}
+          <VersionTimeline
+            versions={versions}
+            selectedVersionId={selectedVersionId}
+            onSelect={setSelectedVersionId}
+          />
         </AppSidebar>
       }
       footer={<Footer href={REPOSITORY_URL} text={REPOSITORY_LINK_TEXT} />}
