@@ -18,7 +18,6 @@
       "version": "0.0.0",
       "dependencies": {
         "@resumd/core": "workspace:*",
-        "@resumd/ui": "workspace:*",
         "drizzle-orm": "^1.0.0-rc.6",
         "hono": "^5.0.0",
       },

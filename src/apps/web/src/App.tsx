@@ -3,23 +3,20 @@ import { Footer } from "./components/footer.tsx";
 import { Layout } from "./components/layout.tsx";
 import { MarkdownEditor } from "./components/markdown-editor";
 import { useEffect, useRef, useState } from "react";
-import { fetchAPI, HttpMethod } from "./api/fetch-api.ts";
-import { z } from "zod";
+import { validateResume } from "./api/validate-resume.ts";
 import { toast } from "@resumd/ui/components/toast.js";
 import { describeCaught } from "@resumd/core/utils/error.js";
 import { Button } from "@resumd/ui/components/button.tsx";
 import { SaveIcon } from "lucide-react";
 
 const APP_TITLE = "resumd";
-const REPOSITORY_URL = "https://github.com/resumd/resumd";
-const REPOSITORY_LINK_TEXT = "Copyright 2026 ResuMD";
+const REPOSITORY_URL = "https://github.com/IskIvanov/ResuMD";
+const REPOSITORY_LINK_TEXT = "ResuMD";
 const VALIDATION_DELAY_MILLISECONDS = 500;
 
-const ValidationSchema = z.object({ isValid: z.boolean() });
 // When a user sends an event
 export function App(): React.JSX.Element {
   const [markdown, setMarkdown] = useState<string>("");
-  const [isValid, setIsValid] = useState<boolean>(true);
   const lastCheckedMarkdown = useRef<string>(markdown);
 
   // TODO: extract the validation to a hook.
@@ -30,27 +27,12 @@ export function App(): React.JSX.Element {
     // Handler that check that each edit on the resume is valid. if it is not throws an error
     const validate = async (): Promise<void> => {
       try {
-        const isResumeValid = await fetchAPI("/validate", {
-          method: HttpMethod.POST,
-          body: { markdown },
-          responseSchema: ValidationSchema,
-          signal: abortController.signal,
+        await validateResume(markdown, abortController.signal);
+        toast.add({
+          title: "Success",
+          type: "success",
+          timeout: 3000,
         });
-        setIsValid(isResumeValid.isValid);
-        if (!isResumeValid.isValid) {
-          toast.add({
-            title: "Validation Error",
-            type: "error",
-            timeout: 3000,
-            transitionStatus: "starting",
-          });
-        } else {
-          toast.add({
-            title: "Success",
-            type: "success",
-            timeout: 3000,
-          });
-        }
       } catch (caught) {
         if (abortController.signal.aborted) return;
         toast.add({

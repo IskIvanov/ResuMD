@@ -144,6 +144,8 @@ export const ResumeMdSchema = z.object({
  * // Error: Invalid Resume.md:
  * //   jobs: needs at least one entry
  */
-export function validateResumeMd(resumeMd: unknown): z.infer<typeof ResumeMdSchema> {
+export function validateResumeMd(
+  resumeMd: unknown,
+): z.infer<typeof ResumeMdSchema> {
   return parseOrThrow(ResumeMdSchema, resumeMd, ERROR_HEADING);
 }

@@ -5,7 +5,7 @@ interface FooterProps {
 function Footer({ href, text }: FooterProps) {
   return (
     <footer>
-        Coppyright {new Date().getFullYear()} {text}
+      Copyright {new Date().getFullYear()} <a href={href}>{text}</a>
     </footer>
   );
 }

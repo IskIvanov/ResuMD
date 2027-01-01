@@ -24,8 +24,6 @@ const ServerErrorSchema = z.object({ error: z.string() });
 export enum HttpMethod {
   GET = "GET",
   POST = "POST",
-  PUT = "PUT",
-  DELETE = "DELETE",
 }
 
 interface FetchApiOptions<TResponse> {
