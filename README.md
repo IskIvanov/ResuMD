@@ -9,17 +9,14 @@ CV on your machine. One `Resume.md` syncs with every platform:
 [Reactive Resume](https://rxresu.me) and [JSON Resume](https://jsonresume.org)
 are supported, and Typst and React PDF are [planned](#planned).
 
-## Demo
+## Preview
 
 <p align="center">
-    <img src="docs/assets/demo.gif" alt="bun run cli: writing the example Resume.md, then reading it in vi">
+    <img src="docs/assets/web-app.png" alt="The resumd web app: a timeline of saved versions, a Markdown editor and a live preview of Jane Doe's example resume">
 </p>
 
-`bun run cli` opens the menu, picks Example resume, sets `--output` to
-`Resume.md` and runs it. Then `vi` opens the new `Resume.md` and scrolls
-through it, to show the Markdown you fill in.
-The recording is [`docs/demo.tape`](docs/demo.tape): re-record it with
-`bun run demo` (needs [VHS](https://github.com/charmbracelet/vhs): `brew bundle`).
+The [web app](#web-app): your saved versions on the left, `Resume.md` in the
+middle and its preview on the right.
 
 ## Who it's for
 
@@ -132,6 +129,46 @@ bun run cli <tool> [flags]   # one tool directly
 Run from source, a `.env` in the current folder (see `.env.example`) also
 overrides a saved setting, since Bun loads it.
 
+## Web app
+
+> **Status: in progress.** It runs from source only, on your own machine, and
+> is not part of the `resumd-cli` package.
+
+Edit `Resume.md` in the browser and keep every version you save. It uses the
+same `@resumd/core` parser as the CLI.
+
+- **Editor:** a Markdown editor with a live preview, formatting shortcuts and an
+  **Example CV** button that replaces the text with the example resume (undo
+  with Cmd/Ctrl + Z).
+- **Checks as you type:** a toast says whether the text is a valid `Resume.md`,
+  and if not, what to fix.
+- **Save:** a valid resume is stored as a new version in your Postgres
+  database. An invalid one is not saved.
+- **Timeline:** the sidebar lists the saved versions by date, newest first.
+  Selecting one only highlights it for now: opening it is [planned](#planned).
+
+It needs [Bun](https://bun.sh) and a running [Postgres](https://www.postgresql.org).
+Set up the server once, then start it:
+
+```bash
+bun install
+cd src/apps/server
+createdb resumd
+cp .env.example .env      # set DATABASE_URL if your Postgres needs a password
+bun run db:migrate
+bun run dev               # the server, on http://localhost:3000
+```
+
+In a second terminal, start the web app and open the address it prints:
+
+```bash
+cd src/apps/web
+bun run dev
+```
+
+The [server's README](src/apps/server/README.md) covers its logs, the database
+and how to browse it with Drizzle Studio.
+
 ## Documentation
 
 - [Writing Resume.md](docs/resume-md.md): where it lives, what's required, the
@@ -140,6 +177,8 @@ overrides a saved setting, since Bun loads it.
   what each tool prints.
 - [Interactive CLI](docs/interactive-cli.md): how the menu, prompts, tool
   arguments and exit codes behave.
+- [Web app server](src/apps/server/README.md): logs, the database and its
+  migrations.
 - [Glossary](docs/GLOSSARY.md): the terms used across the code and docs.
 - [AGENTS.md](AGENTS.md): architecture and conventions.
 - [Adding and removing tools](docs/adding-tools.md): adding a tool or a
@@ -167,32 +206,12 @@ More tools without a platform:
 - `example-cover-letter`: writes an example cover-letter `.md` to fill in,
   like `example-resume` does for `Resume.md`.
 
-### Web UI (planned, not built yet)
+Next for the [web app](#web-app):
 
-> **Status: planned.** None of this works yet. `src/apps/web` holds only an
-> empty Vite + React scaffold; use the CLI for now.
-
-The plan is a minimal web app for editing `Resume.md` in the browser, on the
-same `@resumd/core` parser as the CLI. It will have:
-
-- **Editor (right):** a Markdown editor
-  ([react-md-editor](https://github.com/uiwjs/react-md-editor)) whose toolbar
-  shows on hover. A new CV will start from the example resume.
-- **Control panel (left):** AI suggestions to accept or change, the edit
-  history, and a PDF download (React PDF first).
-- **Top bar:** search, open, close and create CVs, and download the current
-  one.
-- **Saving:** every save will run `parseResumeMd`. If it fails, a toast will
-  name the line to fix and nothing will be saved; if it passes, the save will
-  be stored as a new version in a local database table, so each write can be
-  viewed or restored.
-- **AI suggestions:** an LLM will turn your recent GitHub or GitLab activity
-  into suggested bullets.
-- **Components:** [shadcn/ui](https://ui.shadcn.com), shared as a
-  `src/packages/ui` workspace package.
-
-Planned order: editor and parser checks, then versioned saves and history,
-then PDF download, then AI suggestions.
+- **History:** open and restore a saved version from the timeline, with a short
+  description on each entry.
+- **PDF download:** from the browser, with React PDF first.
+- **Managing CVs:** search, open, close and create them.
 
 ## Contributing
 
