@@ -6,6 +6,7 @@ A [Hono](https://hono.dev) app running on Bun. `createApp(logger, saveResumeVers
 
 - `bun install`
 - `bun run dev` starts the server on http://localhost:3000 with hot reload. It is for humans; do not start it to check your work.
+- `bun run db:studio` opens Drizzle Studio on the database in `DATABASE_URL`. It is for humans too; query through `src/db/queries/` or the tests instead.
 
 ## Hono CLI
 
