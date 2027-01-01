@@ -3,6 +3,8 @@ import { expect, test } from "vitest";
 import { createApp } from "./app.ts";
 import { createLogger } from "./logger.ts";
 
+const saveNothing = async (): Promise<undefined> => undefined;
+
 test("logs one info line for a successful request", async () => {
   const logLines: string[] = [];
   const app = createApp(
@@ -10,6 +12,7 @@ test("logs one info line for a successful request", async () => {
       { LOG_LEVEL: "info" },
       { write: (line: string) => logLines.push(line) },
     ),
+    saveNothing,
   );
 
   await app.request("/");
@@ -33,6 +36,7 @@ test("warns about a rejected resume without logging its text", async () => {
       { LOG_LEVEL: "info" },
       { write: (line: string) => logLines.push(line) },
     ),
+    saveNothing,
   );
 
   await app.request("/validate", {
@@ -53,6 +57,7 @@ test("logs an unhandled error with its stack and hides it from the client", asyn
       { LOG_LEVEL: "info" },
       { write: (line: string) => logLines.push(line) },
     ),
+    saveNothing,
   );
   app.get("/broken", () => {
     throw new Error("database unreachable");
@@ -80,6 +85,7 @@ test("refuses a body that isn't JSON without logging its text", async () => {
       { LOG_LEVEL: "info" },
       { write: (line: string) => logLines.push(line) },
     ),
+    saveNothing,
   );
 
   const httpResponse = await app.request("/validate", {
@@ -92,7 +98,7 @@ test("refuses a body that isn't JSON without logging its text", async () => {
 });
 
 test("keeps the status of an HTTPException", async () => {
-  const app = createApp(createLogger({}));
+  const app = createApp(createLogger({}), saveNothing);
   app.get("/private", () => {
     throw new HTTPException(401);
   });

@@ -18,6 +18,10 @@ included. When on, the server logs one line per request with
 `error`, with the error and its stack. Request and response bodies are never
 logged, since they hold the resume.
 
+At `debug`, a resume that fails validation also logs the error and its stack,
+listing each field that failed. One such error, a `• ` bullet, quotes that
+line of the resume.
+
 `LOG_LEVEL` sets the lowest level shown: `debug`, `info`, `warn`, `error` or
 `silent` (the default). Set it in `.env` or per run:
 
@@ -31,7 +35,8 @@ for the raw JSON.
 ## Database
 
 Saved resume versions live in Postgres, through [Drizzle](https://orm.drizzle.team).
-The tables are in `src/db/schema.ts`, the connection in `src/db/client.ts`.
+The tables are in `src/db/schema.ts`, the connection in `src/db/client.ts`, the
+queries in `src/db/queries/`.
 
 First-time setup, from this folder, with Postgres running:
 

@@ -5,11 +5,26 @@ import { describeCaught } from "@resumd/core/utils/error.ts";
 import { validateResumeMd } from "@resumd/core/resume-md/schema.ts";
 import type { Logger } from "pino";
 import { requestLogger } from "./logger.ts";
+import type { NewResumeVersion } from "./db/queries/insert.ts";
 
 const UNHANDLED_ERROR = "Internal Server Error";
 const BODY_NOT_JSON = "The request body must be JSON.";
+const SAVED_NAME = "Resume.md";
+const VALIDATION_ERROR = "Resume.md validation error";
+const SAVE_STARTED = "Saving resume version";
+const SAVE_SUCCEEDED = "Saved resume version";
+const SAVE_REJECTED_NOT_JSON = "Resume not saved: body is not JSON";
+const SAVE_REJECTED_INVALID = "Resume not saved: invalid Resume.md";
 
-export function createApp(logger: Logger): Hono {
+/** Saves a Version and answers with its id. */
+type SaveResumeVersion = (
+  newResumeVersion: NewResumeVersion,
+) => Promise<number | undefined>;
+
+export function createApp(
+  logger: Logger,
+  saveResumeVersion: SaveResumeVersion,
+): Hono {
   const app = new Hono();
   app.use(requestLogger(logger));
   // requestLogger logs the error; without this Hono also prints it unformatted.
@@ -34,13 +49,14 @@ export function createApp(logger: Logger): Hono {
     try {
       const resume = parseResumeMd(markdown);
       const validatedResume = validateResumeMd(resume);
-
+      // logger.info({ validatedResume }, "Validated resume");
       if (validatedResume) {
         return context.json({ isValid: true });
       } else {
         return context.json({ isValid: false, error: "Invalid resume" }, 400);
       }
     } catch (caught) {
+      logger.debug({ err: caught }, VALIDATION_ERROR);
       return context.json(
         { isValid: false, error: describeCaught(caught) },
         400,
@@ -50,24 +66,31 @@ export function createApp(logger: Logger): Hono {
 
   // saves a new version of the cv
   app.post("/save", async (context: Context<Env>) => {
-    const { markdown } = await context.req.json<{ markdown: string }>();
+    let markdown: string;
     try {
-      const resume = parseResumeMd(markdown);
-      const validatedResume = validateResumeMd(resume);
-      if (validatedResume) {
-        // insert the markdown into a database
-        // TODO: add insertion query to the DB.
-        // db.insert({ markdown, createdAt: new Date() });
-      }
-      // check if the markdown is valid if it is valid store it in a db
-      // add a db schema for the markdown
+      ({ markdown } = await context.req.json<{ markdown: string }>());
+    } catch {
+      logger.warn(SAVE_REJECTED_NOT_JSON);
+      return context.json({ success: false, error: BODY_NOT_JSON }, 400);
+    }
+    let newResumeVersion: NewResumeVersion;
+    try {
+      const resume = validateResumeMd(parseResumeMd(markdown));
+      newResumeVersion = { markdown, resume };
     } catch (caught) {
+      logger.warn(SAVE_REJECTED_INVALID);
+      // Debug only: a parser error can quote a line of the resume.
+      logger.debug({ err: caught }, VALIDATION_ERROR);
       return context.json(
-        { isValid: false, error: describeCaught(caught) },
+        { success: false, error: describeCaught(caught) },
         400,
       );
     }
-    // save the markdown into a database
+    // Outside the try: a database failure is a 500, not an invalid resume.
+    logger.debug(SAVE_STARTED);
+    const versionId = await saveResumeVersion(newResumeVersion);
+    logger.info({ versionId }, SAVE_SUCCEEDED);
+    return context.json({ success: true, saved: SAVED_NAME });
   });
 
   return app;
