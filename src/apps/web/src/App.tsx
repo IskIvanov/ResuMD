@@ -3,16 +3,19 @@ import { Footer } from "./components/footer.tsx";
 import { Layout } from "./components/layout.tsx";
 import { MarkdownEditor } from "./components/markdown-editor";
 import { useEffect, useRef, useState } from "react";
-import { validateResume } from "./api/validate-resume.ts";
+import { z } from "zod";
 import { toast } from "@resumd/ui/components/toast.js";
 import { describeCaught } from "@resumd/core/utils/error.js";
 import { Button } from "@resumd/ui/components/button.tsx";
 import { SaveIcon } from "lucide-react";
+import { fetchAPI, HttpMethod } from "./api/fetch-api.ts";
 
 const APP_TITLE = "resumd";
 const REPOSITORY_URL = "https://github.com/IskIvanov/ResuMD";
 const REPOSITORY_LINK_TEXT = "ResuMD";
 const VALIDATION_DELAY_MILLISECONDS = 500;
+const VALIDATE_ENDPOINT = "/validate";
+const ValidationSchema = z.object({ isValid: z.boolean() });
 
 // When a user sends an event
 export function App(): React.JSX.Element {
@@ -27,7 +30,12 @@ export function App(): React.JSX.Element {
     // Handler that check that each edit on the resume is valid. if it is not throws an error
     const validate = async (): Promise<void> => {
       try {
-        await validateResume(markdown, abortController.signal);
+        await fetchAPI(VALIDATE_ENDPOINT, {
+          method: HttpMethod.POST,
+          body: { markdown },
+          responseSchema: ValidationSchema,
+          signal: abortController.signal,
+        });
         toast.add({
           title: "Success",
           type: "success",
@@ -55,8 +63,12 @@ export function App(): React.JSX.Element {
 
   // save button will save your current changes and it will show the last saved event on a timeline, only is
   const onResumeSave = () => {
-    // fetchAPI()
     console.log("Saving...");
+    fetchAPI("/save", {
+      method: HttpMethod.POST,
+      responseSchema: z.object({ success: z.boolean() }),
+      body: { lastCheckedMarkdown },
+    });
   };
 
   return (
