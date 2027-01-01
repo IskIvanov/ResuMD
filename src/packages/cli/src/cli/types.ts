@@ -132,9 +132,7 @@ type OptionValue<TOption extends OptionSpec> =
 
 /** Options that always have a value: required, defaulted, or a list ([] when absent). */
 type AlwaysSet =
-  | { required: true }
-  | { default: OptionDefault }
-  | { kind: OptionKind.List };
+  { required: true } | { default: OptionDefault } | { kind: OptionKind.List };
 
 /** The typed values a tool's run receives, inferred from its OptionSpecs. */
 export type OptionValues<TOptions extends OptionSpecs> = {
@@ -261,9 +259,7 @@ interface PlatformMenuEntry {
 
 /** An entry's value on the first menu level: a platform, a tool that needs none, or Exit. */
 export type FirstLevelValue =
-  | ToolDefinition
-  | PlatformMenuEntry
-  | MenuAction.Exit;
+  ToolDefinition | PlatformMenuEntry | MenuAction.Exit;
 
 /** An entry's value in a platform's menu: one of its tools, Back or Exit. */
 export type PlatformLevelValue = ToolDefinition | MenuAction;
