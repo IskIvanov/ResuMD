@@ -1,3 +1,4 @@
+import { HTTPException } from "hono/http-exception";
 import { expect, test } from "vitest";
 import { createApp } from "./app.ts";
 import { createLogger } from "./logger.ts";
@@ -88,4 +89,15 @@ test("refuses a body that isn't JSON without logging its text", async () => {
 
   expect(httpResponse.status).toBe(400);
   expect(logLines.join()).not.toContain("Jane");
+});
+
+test("keeps the status of an HTTPException", async () => {
+  const app = createApp(createLogger({}));
+  app.get("/private", () => {
+    throw new HTTPException(401);
+  });
+
+  const httpResponse = await app.request("/private");
+
+  expect(httpResponse.status).toBe(401);
 });

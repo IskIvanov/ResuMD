@@ -1,4 +1,5 @@
 import { type Context, type Env, Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import { parseResumeMd } from "@resumd/core/resume-md/parser.ts";
 import { describeCaught } from "@resumd/core/utils/error.ts";
 import { validateResumeMd } from "@resumd/core/resume-md/schema.ts";
@@ -12,7 +13,10 @@ export function createApp(logger: Logger): Hono {
   const app = new Hono();
   app.use(requestLogger(logger));
   // requestLogger logs the error; without this Hono also prints it unformatted.
-  app.onError((_error, context) => context.text(UNHANDLED_ERROR, 500));
+  app.onError((error, context) => {
+    if (error instanceof HTTPException) return error.getResponse();
+    return context.text(UNHANDLED_ERROR, 500);
+  });
 
   app.get("/", (context: Context<Env>) => {
     return context.text("Server is running...");
