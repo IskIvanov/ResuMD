@@ -3,38 +3,51 @@ import { Footer } from "./components/footer.tsx";
 import { Layout } from "./components/layout.tsx";
 import { MarkdownEditor } from "./components/markdown-editor";
 import { useEffect, useRef, useState } from "react";
-import { validateResume } from "./api/validate-resume.ts";
+import { z } from "zod";
 import { toast } from "@resumd/ui/components/toast.js";
 import { describeCaught } from "@resumd/core/utils/error.js";
 import { Button } from "@resumd/ui/components/button.tsx";
 import { SaveIcon } from "lucide-react";
+import { fetchAPI, HttpMethod } from "./api/fetch-api.ts";
 
 const APP_TITLE = "resumd";
 const REPOSITORY_URL = "https://github.com/IskIvanov/ResuMD";
 const REPOSITORY_LINK_TEXT = "ResuMD";
 const VALIDATION_DELAY_MILLISECONDS = 500;
+const VALIDATE_ENDPOINT = "/validate";
+const ValidationSchema = z.object({ isValid: z.boolean() });
+const SAVE_ENDPOINT = "/save";
+const SAVED_TITLE = "Saved";
+const SAVE_ERROR_TITLE = "Save Error";
+const SAVE_FAILED = "The resume was not saved. Try again.";
+// `saved` names what the server stored, when it says.
+const SaveSchema = z.object({
+  success: z.boolean(),
+  saved: z.string().optional(),
+});
 
 // When a user sends an event
 export function App(): React.JSX.Element {
   const [markdown, setMarkdown] = useState<string>("");
   const lastCheckedMarkdown = useRef<string>(markdown);
 
-  // TODO: extract the validation to a hook.
   useEffect(() => {
     if (markdown === lastCheckedMarkdown.current) return;
     lastCheckedMarkdown.current = markdown;
-    const abortController = new AbortController();
     // Handler that check that each edit on the resume is valid. if it is not throws an error
     const validate = async (): Promise<void> => {
       try {
-        await validateResume(markdown, abortController.signal);
+        await fetchAPI(VALIDATE_ENDPOINT, {
+          method: HttpMethod.POST,
+          body: { markdown },
+          responseSchema: ValidationSchema,
+        });
         toast.add({
           title: "Success",
           type: "success",
           timeout: 3000,
         });
       } catch (caught) {
-        if (abortController.signal.aborted) return;
         toast.add({
           title: "Validation Error",
           description: describeCaught(caught),
@@ -47,16 +60,32 @@ export function App(): React.JSX.Element {
 
     // debounce validation request during typing
     const validationTimer = setTimeout(validate, VALIDATION_DELAY_MILLISECONDS);
-    return () => {
-      clearTimeout(validationTimer);
-      abortController.abort();
-    };
+    return () => clearTimeout(validationTimer);
   }, [markdown]);
 
   // save button will save your current changes and it will show the last saved event on a timeline, only is
-  const onResumeSave = () => {
-    // fetchAPI()
-    console.log("Saving...");
+  const onResumeSave = async (): Promise<void> => {
+    try {
+      const { success, saved } = await fetchAPI(SAVE_ENDPOINT, {
+        method: HttpMethod.POST,
+        body: { markdown },
+        responseSchema: SaveSchema,
+      });
+      if (!success) throw new Error(SAVE_FAILED);
+      toast.add({
+        title: SAVED_TITLE,
+        description: saved,
+        type: "success",
+        timeout: 3000,
+      });
+    } catch (caught) {
+      toast.add({
+        title: SAVE_ERROR_TITLE,
+        description: describeCaught(caught),
+        type: "error",
+        timeout: 5000,
+      });
+    }
   };
 
   return (
