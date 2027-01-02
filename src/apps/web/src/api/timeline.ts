@@ -4,7 +4,7 @@ import { fetchAPI } from "./fetch-api.ts";
 const TIMELINE_ENDPOINT = "/timeline";
 
 const ResumeVersionSchema = z.object({
-  id: z.number(),
+  id: z.uuid(),
   createdAt: z.iso.datetime(),
 });
 const TimelineSchema = z.object({ versions: z.array(ResumeVersionSchema) });

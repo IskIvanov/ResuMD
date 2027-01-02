@@ -8,7 +8,7 @@ export type NewResumeVersion = typeof resumeVersions.$inferInsert;
 
 export async function insertResumeVersion(
   newResumeVersion: NewResumeVersion,
-): Promise<number | undefined> {
+): Promise<string | undefined> {
   try {
     const [inserted] = await database
       .insert(resumeVersions)

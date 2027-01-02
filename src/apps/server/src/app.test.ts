@@ -3,6 +3,9 @@ import { expect, test } from "vitest";
 import { createApp } from "./app.ts";
 import { createLogger } from "./logger.ts";
 
+const NEWER_VERSION_ID = "9b2f6c1e-4d3a-4f7b-8a5e-2c1d0e9f8a7b";
+const OLDER_VERSION_ID = "1a7c3e5f-9b2d-4c6a-8e0f-3d5b7a9c1e2f";
+
 const saveNothing = async (): Promise<undefined> => undefined;
 const listNothing = async (): Promise<[]> => [];
 
@@ -115,16 +118,16 @@ test("keeps the status of an HTTPException", async () => {
 
 test("lists the saved versions on the timeline in the order they are read", async () => {
   const app = createApp(createLogger({}), saveNothing, async () => [
-    { id: 2, createdAt: new Date("2027-01-01T14:58:00Z") },
-    { id: 1, createdAt: new Date("2027-01-01T11:20:00Z") },
+    { id: NEWER_VERSION_ID, createdAt: new Date("2027-01-01T14:58:00Z") },
+    { id: OLDER_VERSION_ID, createdAt: new Date("2027-01-01T11:20:00Z") },
   ]);
 
   const httpResponse = await app.request("/timeline");
 
   expect(await httpResponse.json()).toEqual({
     versions: [
-      { id: 2, createdAt: "2027-01-01T14:58:00.000Z" },
-      { id: 1, createdAt: "2027-01-01T11:20:00.000Z" },
+      { id: NEWER_VERSION_ID, createdAt: "2027-01-01T14:58:00.000Z" },
+      { id: OLDER_VERSION_ID, createdAt: "2027-01-01T11:20:00.000Z" },
     ],
   });
 });

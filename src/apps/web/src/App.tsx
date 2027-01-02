@@ -34,7 +34,7 @@ export function App(): React.JSX.Element {
   const [markdown, setMarkdown] = useState<string>("");
   const lastCheckedMarkdown = useRef<string>(markdown);
   const [versions, setVersions] = useState<ResumeVersion[]>([]);
-  const [selectedVersionId, setSelectedVersionId] = useState<number>();
+  const [selectedVersionId, setSelectedVersionId] = useState<string>();
 
   const refreshTimeline = useCallback(async (): Promise<void> => {
     try {

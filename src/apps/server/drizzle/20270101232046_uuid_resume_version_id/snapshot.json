@@ -1,0 +1,42 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "fe9d873d-e8ee-4a99-806e-4a43a167c064",
+  "prevIds": [
+    "72f924f7-4418-42eb-aeaa-555c0d0eb221"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "resume_versions",
+        "id"
+      ],
+      "writes": [
+        "s|colprop|public.resume_versions.id.default",
+        "s|colprop|public.resume_versions.id.type",
+        "s|colprop|public.resume_versions.id.identity",
+        "s|colprop|public.resume_versions.id.notNull"
+      ],
+      "reads": [
+        "n|tbl|public.resume_versions",
+        "n|sch|public",
+        "n|col|public.resume_versions.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "columns\u0000[\"public\",\"resume_versions\",\"id\"]",
+      "set": {
+        "type": "uuid",
+        "default": "gen_random_uuid()",
+        "identity": null
+      }
+    }
+  ]
+}
